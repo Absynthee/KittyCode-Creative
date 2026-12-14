@@ -17,16 +17,20 @@ interface Props {
     | "warning"
     | "error";
   size?: "small" | "medium" | "large";
+  appearance?: "card" | "bare";
 }
 
 const {
   accessKey = "34317982-f38f-4672-b238-073c162f37c4",
   variant = "primary",
   size = "medium",
+  appearance = "card",
 } = Astro.props;
 ---
 
-<div class="contact-form">
+<div
+  class:list={["contact-form", { "contact-form--bare": appearance === "bare" }]}
+>
   <form
     action="https://api.web3forms.com/submit"
     method="POST"
@@ -106,8 +110,14 @@ const {
     />
 
     <div class="contact-actions">
-      <Button type="submit" variant={variant} size={size}>Send Message</Button>
-      <Button type="reset" variant="outline" size={size}>Clear Form</Button>
+      <Button type="submit" variant={variant} size={size}>
+        Send Message
+      </Button>
+      {appearance === "card" && (
+        <Button type="reset" variant="outline" size={size}>
+          Clear Form
+        </Button>
+      )}
     </div>
 
     <p class="form-status" role="status" aria-live="polite"></p>
@@ -420,6 +430,60 @@ const {
   .contact-form-inner:hover {
     border-color: hsl(from var(--primary) h s l / 0.3);
     box-shadow: 0 4px 20px hsl(from var(--primary) h s l / 0.1);
+  }
+
+  /* Bare: no card of its own, a single full-width send button */
+  .contact-form--bare {
+    max-inline-size: none;
+    padding-inline: 0;
+  }
+
+  .contact-form--bare .contact-form-inner {
+    padding: 0;
+    background: none;
+    border: none;
+    backdrop-filter: none;
+    overflow: visible;
+  }
+
+  .contact-form--bare .contact-form-inner::before {
+    display: none;
+  }
+
+  .contact-form--bare .contact-form-inner:hover {
+    box-shadow: none;
+  }
+
+  .contact-form--bare .contact-fields {
+    gap: 1.25rem;
+    margin-block-end: 1.25rem;
+  }
+
+  .contact-form--bare .contact-actions {
+    display: grid;
+    justify-content: stretch;
+  }
+
+  .contact-form--bare :global(.label) {
+    color: var(--foreground);
+  }
+
+  .contact-form--bare :global(:is(.input, .textarea)) {
+    border-color: hsl(from var(--foreground) h s l / 0.22);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--background), black 10%);
+  }
+
+  .contact-form--bare :global(:is(.input, .textarea):focus) {
+    border-color: var(--primary);
+  }
+
+  .contact-form--bare .contact-actions :global(.btn) {
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    margin: 0;
+    border-color: hsl(from var(--white) h s l / 0.2);
+    font-size: 1.125rem;
   }
 
   @media screen and (max-width: 768px) {

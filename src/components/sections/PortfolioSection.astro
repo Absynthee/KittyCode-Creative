@@ -1,19 +1,107 @@
 ---
+import { getCollection } from "astro:content";
+import { ArrowRight } from "@lucide/astro";
 import Portfolio from "@/components/sections/Portfolio.astro";
+import Button from "@/components/ui/Button.astro";
+
+const projectCount = (
+  await getCollection("projects", ({ data }) => !data.draft)
+).length;
+const viewAllText = `View all ${projectCount} projects`;
 ---
 
-<section id="portfolio" class="section">
-  <sparkly-text
-    number-of-sparkles="5"
-    style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
-  >
-    <mark>how do you like us meow</mark>
-  </sparkly-text>
+<section id="portfolio" class="section portfolio-section" aria-labelledby="portfolio-title">
+  <div class="portfolio-head">
+    <div class="portfolio-intro">
+      <sparkly-text
+        number-of-sparkles="5"
+        style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
+      >
+        <mark>how do you like us meow</mark>
+      </sparkly-text>
 
-  <h2>Portfolio</h2>
-  <p>
-    A selection of bespoke websites we've designed and built for our clients,
-    from personal brands and portfolios to small businesses.
-  </p>
-  <Portfolio />
+      <h2 id="portfolio-title">Our Web Design Portfolio</h2>
+      <p>
+        A selection of bespoke websites we've designed and built for our
+        clients, from personal brands and portfolios to small businesses.
+      </p>
+    </div>
+
+    <Button href="/portfolio" variant="outline" class="view-all view-all--head">
+      {viewAllText}
+      <ArrowRight size={18} aria-hidden="true" />
+    </Button>
+  </div>
+
+  <Portfolio limit={3} layout="carousel" />
+
+  <Button href="/portfolio" variant="outline" class="view-all view-all--foot">
+    {viewAllText}
+    <ArrowRight size={18} aria-hidden="true" />
+  </Button>
 </section>
+
+<style>
+  .portfolio-head {
+    inline-size: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .portfolio-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .portfolio-intro h2 {
+    margin-block-start: var(--space-xs);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .portfolio-intro p {
+    margin-block-start: var(--space-xs);
+    max-inline-size: 60ch;
+    color: hsl(from var(--foreground) h s l / 0.72);
+  }
+
+  .portfolio-section.section > :global(.portfolio-grid) {
+    margin-block-start: 2.5rem;
+  }
+
+  .portfolio-section :global(.view-all) {
+    gap: 0.5rem;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 1.375rem;
+    border-color: hsl(from var(--foreground) h s l / 0.32);
+    border-radius: 0.875rem;
+    font-size: var(--step--1);
+  }
+
+  .portfolio-section.section > :global(.view-all--foot) {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .portfolio-section :global(.view-all--head) {
+      display: none;
+    }
+
+    .portfolio-section.section > :global(.portfolio-grid) {
+      margin-block-start: 1.5rem;
+    }
+
+    .portfolio-section.section > :global(.view-all--foot) {
+      display: inline-flex;
+      inline-size: 100%;
+      margin-block-start: 1.25rem;
+    }
+  }
+</style>

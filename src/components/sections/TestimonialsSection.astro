@@ -1,5 +1,7 @@
 ---
+import { Star } from "@lucide/astro";
 import Review from "@/components/ui/Review.astro";
+import { averageRating } from "@/lib/reviews";
 ---
 
 <section id="testimonials" class="section" aria-labelledby="testimonials-title">
@@ -11,9 +13,50 @@ import Review from "@/components/ui/Review.astro";
   </sparkly-text>
 
   <h2 id="testimonials-title">Customer Reviews</h2>
-  <p>
-    We could tell you how much we love what we do, but it's better coming from
-    the people we've built for. Here's what our clients have to say.
+  <p class="review-summary">
+    <span class="review-summary-stars" aria-hidden="true">
+      {Array.from({ length: 5 }, () => <Star size={18} />)}
+    </span>
+    <span>
+      <strong>{averageRating}</strong> from every client<span
+        class="review-summary-long"> we've worked with</span
+      >
+    </span>
   </p>
   <Review />
 </section>
+
+<style>
+  .review-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+  }
+
+  .review-summary strong {
+    color: var(--foreground);
+  }
+
+  .review-summary-stars {
+    display: flex;
+    gap: 0.125rem;
+    color: #fbbf24;
+  }
+
+  .review-summary-stars :global(svg) {
+    fill: currentColor;
+  }
+
+  @media (max-width: 768px) {
+    .review-summary {
+      justify-content: start;
+      gap: 0.5rem;
+    }
+
+    .review-summary-long {
+      display: none;
+    }
+  }
+</style>
