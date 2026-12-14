@@ -3,6 +3,8 @@ import Pricing from "@/components/sections/Pricing.astro";
 import { BadgePercent } from "@lucide/astro";
 
 interface Props {
+  title?: string;
+  intro?: string;
   cta?: { text: string; href: string };
 }
 
@@ -15,7 +17,11 @@ interface Promo {
   textAfter?: string;
 }
 
-const { cta } = Astro.props;
+const {
+  title = "Services",
+  intro = "We keep things simple with a focused set of website packages, so choosing is easy and hassle-free. Every package includes SEO and a fully bespoke, accessible build, and monthly plans include hosting too. The price you see is the price you pay: no add-ons, no upsells and no surprise invoices. The only thing you'll buy separately is your domain name. Pay monthly to spread the cost, or as a one-off payment, whichever suits you best.",
+  cta,
+} = Astro.props;
 
 // Update for an active promotion:
 function activePromo(): Promo | null {
@@ -42,15 +48,8 @@ const promo = activePromo();
     <mark>Simple, transparent pricing</mark>
   </sparkly-text>
 
-  <h2>Services</h2>
-  <p>
-    We keep things simple with a focused set of website packages, so choosing is
-    easy and hassle-free. Every package includes SEO and a fully bespoke,
-    accessible build, and monthly plans include hosting too. The price you see
-    is the price you pay: no add-ons, no upsells and no surprise invoices. The
-    only thing you'll buy separately is your domain name. Pay monthly to spread
-    the cost, or as a one-off payment, whichever suits you best.
-  </p>
+  <h2>{title}</h2>
+  <p>{intro}</p>
 
   {
     promo && (

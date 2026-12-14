@@ -7,35 +7,52 @@ import {
 } from "@/components/ui/accordion/";
 
 interface Props {
-  /** Adds the longer set of questions shown on the dedicated FAQ page. */
   extended?: boolean;
-  /** Hide the eyebrow/heading/intro when a PageHero already covers them. */
   showIntro?: boolean;
+  layout?: "stacked" | "split";
 }
 
-const { extended = false, showIntro = true } = Astro.props;
+const { extended = false, showIntro = true, layout = "stacked" } = Astro.props;
+const email = "hello@kittycodecreative.com";
 ---
 
-<section id="faq" class="section">
-  {
-    showIntro && (
-      <>
-        <sparkly-text
-          number-of-sparkles="5"
-          style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
-        >
-          <mark>these look fur-miliar</mark>
-        </sparkly-text>
+<section
+  id="faq"
+  class:list={["section", { "faq--split": layout === "split" }]}
+>
+  {layout === "split" && (
+    <div class="faq-intro">
+      <sparkly-text
+        number-of-sparkles="5"
+        style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
+      >
+        <mark>these look fur-miliar</mark>
+      </sparkly-text>
 
-        <h2>FAQs</h2>
-        <p>
-          If you can’t find an answer to one of your burning questions, please
-          get in touch. Hopefully though, we already have the answers right
-          here!
-        </p>
-      </>
-    )
-  }
+      <h2>Web Design FAQs</h2>
+      <p class="faq-intro-text">
+        Can't find the answer you need? Email{" "}
+        <a href={`mailto:${email}`}>{email}</a> and we'll get back to you in
+        writing.
+      </p>
+    </div>
+  )}
+  {showIntro && layout === "stacked" && (
+    <>
+      <sparkly-text
+        number-of-sparkles="5"
+        style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
+      >
+        <mark>these look fur-miliar</mark>
+      </sparkly-text>
+
+      <h2>FAQs</h2>
+      <p>
+        If you can’t find an answer to one of your burning questions, please get
+        in touch. Hopefully though, we already have the answers right here!
+      </p>
+    </>
+  )}
   <Accordion defaultValue="services">
     <AccordionItem value="services">
       <AccordionTrigger>What services do you offer?</AccordionTrigger>
@@ -72,7 +89,9 @@ const { extended = false, showIntro = true } = Astro.props;
       </AccordionContent>
     </AccordionItem>
     <AccordionItem value="async">
-      <AccordionTrigger>Will I need to attend meetings or calls?</AccordionTrigger>
+      <AccordionTrigger>
+        Will I need to attend meetings or calls?
+      </AccordionTrigger>
       <AccordionContent>
         Nope! We work asynchronously by default, so your whole project can run
         over email and messages on a schedule that suits you. Everything is
@@ -120,61 +139,185 @@ const { extended = false, showIntro = true } = Astro.props;
       </AccordionContent>
     </AccordionItem>
     <AccordionItem value="maintenance">
-      <AccordionTrigger
-        >I already have a website, can you manage and update it for me?</AccordionTrigger
-      >
+      <AccordionTrigger>
+        I already have a website, can you manage and update it for me?
+      </AccordionTrigger>
       <AccordionContent>
         Absolutely! We have no set pricing for this sort of request, so it will
         depend on a case-by-case basis. Send us a message and we will gladly
         manage your website for you.
       </AccordionContent>
     </AccordionItem>
-    {
-      extended && (
-        <>
-          <AccordionItem value="content-changes">
-            <AccordionTrigger>
-              Am I able to change the content on my website?
-            </AccordionTrigger>
-            <AccordionContent>
-              If you are on a package that grants you editor access, yes.
-              Generally though, we prefer to make changes for you, as it keeps
-              the design consistent and means you don't have to worry about it.
-              Just let us know what needs updating and we'll take care of it.
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="speed">
-            <AccordionTrigger>How fast will my website load?</AccordionTrigger>
-            <AccordionContent>
-              Fast. Every website we build is optimised for
-              performance, so no matter which package you choose, your pages
-              will load in the blink of an eye.
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="cancelling">
-            <AccordionTrigger>
-              What happens if I need to cancel my monthly payments?
-            </AccordionTrigger>
-            <AccordionContent>
-              Your monthly fee keeps your website up and running, so if
-              payments stop without warning before your contract ends, your
-              website will be taken down. We understand things don't always go
-              to plan though. If you need to cancel, please give us at least
-              one month's notice so we can work something out with you.
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="contract-end">
-            <AccordionTrigger>
-              What happens after my contract has ended?
-            </AccordionTrigger>
-            <AccordionContent>
-              After your contract is up, you will move onto a rolling monthly
-              contract. When the time comes, we may be able to offer a new
-              contract at a reduced price.
-            </AccordionContent>
-          </AccordionItem>
-        </>
-      )
-    }
+    {extended && (
+      <>
+        <AccordionItem value="content-changes">
+          <AccordionTrigger>
+            Am I able to change the content on my website?
+          </AccordionTrigger>
+          <AccordionContent>
+            If you are on a package that grants you editor access, yes.
+            Generally though, we prefer to make changes for you, as it keeps the
+            design consistent and means you don't have to worry about it. Just
+            let us know what needs updating and we'll take care of it.
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="speed">
+          <AccordionTrigger>How fast will my website load?</AccordionTrigger>
+          <AccordionContent>
+            Fast. Every website we build is optimised for performance, so no
+            matter which package you choose, your pages will load in the blink
+            of an eye.
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="cancelling">
+          <AccordionTrigger>
+            What happens if I need to cancel my monthly payments?
+          </AccordionTrigger>
+          <AccordionContent>
+            Your monthly fee keeps your website up and running, so if payments
+            stop without warning before your contract ends, your website will be
+            taken down. We understand things don't always go to plan though. If
+            you need to cancel, please give us at least one month's notice so we
+            can work something out with you.
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="contract-end">
+          <AccordionTrigger>
+            What happens after my contract has ended?
+          </AccordionTrigger>
+          <AccordionContent>
+            After your contract is up, you will move onto a rolling monthly
+            contract. When the time comes, we may be able to offer a new
+            contract at a reduced price.
+          </AccordionContent>
+        </AccordionItem>
+      </>
+    )}
   </Accordion>
+  {layout === "split" && (
+    <p class="faq-footnote">
+      Still stuck? Email <a href={`mailto:${email}`}>{email}</a>
+    </p>
+  )}
 </section>
+
+<style>
+  .faq--split {
+    grid-template-columns: minmax(0, 23.75rem) minmax(0, 1fr);
+    align-items: start;
+    justify-items: stretch;
+    gap: 2.5rem 4rem;
+    text-align: start;
+  }
+
+  .faq--split.section > :global(*) {
+    margin-block-start: 0;
+  }
+
+  .faq-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .faq-intro h2 {
+    margin-block-start: var(--space-xs);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .faq-intro-text {
+    margin-block-start: 1rem;
+    color: hsl(from var(--foreground) h s l / 0.72);
+  }
+
+  .faq--split a {
+    margin: 0;
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration: underline 2px solid var(--primary);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .faq--split a:hover {
+    color: var(--primary-text);
+  }
+
+  .faq-footnote {
+    display: none;
+  }
+
+  .faq--split :global(.accordion) {
+    border: none;
+    border-block: 1px solid hsl(from var(--foreground) h s l / 0.1);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .faq--split :global(.accordion-item) {
+    border-block-end: 1px solid hsl(from var(--foreground) h s l / 0.1);
+  }
+
+  .faq--split :global(.accordion-item:last-child) {
+    border-block-end: none;
+  }
+
+  .faq--split :global(.accordion-item[data-open]) {
+    border-inline-start: none;
+  }
+
+  .faq--split :global(.accordion-trigger) {
+    min-block-size: 3.75rem;
+    padding-block: 1rem;
+    padding-inline: 0.25rem;
+    font-size: 1.125rem;
+  }
+
+  .faq--split :global(.accordion-trigger:hover) {
+    background: transparent;
+    color: var(--primary-text);
+  }
+
+  .faq--split :global(.accordion-chevron) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--primary);
+  }
+
+  .faq--split :global(.accordion-content-inner) {
+    padding-block: 0 1.25rem;
+    padding-inline: 0.25rem 2.5rem;
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 900px) {
+    .faq--split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .faq-intro-text {
+      display: none;
+    }
+
+    .faq--split.section > .faq-footnote {
+      display: block;
+      margin-block-start: -0.25rem;
+      font-size: var(--step--1);
+      color: hsl(from var(--foreground) h s l / 0.72);
+    }
+
+    .faq--split :global(.accordion-trigger) {
+      min-block-size: 3.5rem;
+      padding-block: 0.875rem;
+      padding-inline: 0;
+      font-size: 1rem;
+    }
+
+    .faq--split :global(.accordion-content-inner) {
+      padding-block: 0 1rem;
+      padding-inline: 0;
+    }
+  }
+</style>
