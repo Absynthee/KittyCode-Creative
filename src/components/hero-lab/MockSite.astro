@@ -1,0 +1,413 @@
+---
+/*
+ * A small client website used inside the hero animation mock-ups.
+ * Every size is in cqi of the site itself, so it keeps its proportions in
+ * any window. "medium" scales the type up for a narrower preview pane and
+ * adds a reviews strip. Each section carries data-part so the scene can
+ * reveal it on cue.
+ */
+import { Accessibility, Search, Star, Zap } from "@lucide/astro";
+import MockVisual, { type VisualKind } from "./MockVisual.astro";
+
+interface Props {
+  layout?: "wide" | "medium";
+  /* Several kinds render them all, with all but the first hidden, so the
+     scene can keep one per visit */
+  visual?: VisualKind | VisualKind[];
+}
+
+const { layout = "wide", visual = "mascot" } = Astro.props;
+const visuals = Array.isArray(visual) ? visual : [visual];
+
+const cards = [
+  { icon: Accessibility, title: "Accessible", text: "For every visitor" },
+  { icon: Zap, title: "Lightning fast", text: "On every device" },
+  { icon: Search, title: "Easy to find", text: "On Google and AI" },
+];
+---
+
+<div class:list={["mock-site", `mock-site--${layout}`]}>
+  <div class="mock-inner">
+    <div class="mock-nav" data-part="nav">
+      <span class="mock-logo">
+        <i />
+        Your Business
+      </span>
+      <span class="mock-links">
+        <span>Home</span>
+        <span>About</span>
+        <span>Services</span>
+        <span>Contact</span>
+      </span>
+      <span class="mock-cta">Book now</span>
+    </div>
+
+    <div class="mock-hero">
+      <div class="mock-intro" data-part="intro">
+        <span class="mock-kicker">Now open</span>
+        <p class="mock-title">Your new website,<br /> ready to grow</p>
+        <p class="mock-text">Fast, accessible and easy to find.</p>
+        <span class="mock-buttons">
+          <span class="mock-btn">Get in touch</span>
+          <span class="mock-btn mock-btn--ghost">Our work</span>
+        </span>
+      </div>
+
+      <div class="mock-visual-wrap" data-part="visual">
+        {visuals.map((kind, index) => (
+          <div
+            class="mock-visual-slot"
+            data-visual={kind}
+            hidden={index > 0}
+          >
+            <MockVisual kind={kind} />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="mock-cards" data-part="cards">
+      {cards.map((card) => (
+        <span class="mock-card">
+          <span class="mock-card-icon">
+            <card.icon />
+          </span>
+          <span>
+            <strong>{card.title}</strong>
+            <small>{card.text}</small>
+          </span>
+        </span>
+      ))}
+    </div>
+
+    {
+      layout === "medium" && (
+        <div class="mock-reviews" data-part="reviews">
+          <span class="mock-stars">
+            {Array.from({ length: 5 }, () => (
+              <Star />
+            ))}
+          </span>
+          <p>"Customers find us so easily now. We love our new website."</p>
+          <small>Sam, Eastbourne</small>
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .mock-site {
+    container-type: inline-size;
+    color: var(--site-ink);
+    user-select: none;
+    block-size: 100%;
+  }
+
+  .mock-site p {
+    margin: 0;
+  }
+
+  .mock-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4cqi;
+    block-size: 100%;
+    padding-block: 2.2cqi 3cqi;
+    padding-inline: 3.2cqi;
+    font-size: 1.6cqi;
+  }
+
+  .mock-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2cqi;
+  }
+
+  .mock-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8cqi;
+    font-size: 1.8cqi;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .mock-logo i {
+    inline-size: 2.2cqi;
+    block-size: 2.2cqi;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--site-brand), oklch(0.7 0.12 160));
+  }
+
+  .mock-links {
+    display: flex;
+    gap: 2.4cqi;
+    font-size: 1.5cqi;
+    color: var(--site-muted);
+  }
+
+  .mock-cta,
+  .mock-btn {
+    padding-block: 0.8cqi;
+    padding-inline: 1.8cqi;
+    border-radius: 999px;
+    background: var(--site-brand);
+    color: oklch(1 0 0);
+    font-size: 1.4cqi;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mock-hero {
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 3cqi;
+  }
+
+  .mock-intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    gap: 1.4cqi;
+  }
+
+  .mock-kicker {
+    font-size: 1.25cqi;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--site-brand);
+  }
+
+  .mock-site .mock-title {
+    font-size: 4.2cqi;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--site-ink);
+    /* Always two lines, broken after "website," */
+    white-space: nowrap;
+  }
+
+  .mock-site .mock-text {
+    font-size: 1.7cqi;
+    line-height: 1.45;
+    color: var(--site-muted);
+  }
+
+  .mock-buttons {
+    display: flex;
+    gap: 1cqi;
+    margin-block-start: 0.6cqi;
+  }
+
+  .mock-btn {
+    padding-block: 1.1cqi;
+    padding-inline: 2.2cqi;
+    font-size: 1.5cqi;
+  }
+
+  .mock-btn--ghost {
+    background: none;
+    border: 1px solid var(--site-line);
+    color: var(--site-ink);
+  }
+
+  .mock-visual-wrap {
+    display: grid;
+    align-self: stretch;
+    min-block-size: 0;
+  }
+
+  .mock-visual-slot {
+    display: grid;
+    min-block-size: 0;
+  }
+
+  .mock-visual-slot[hidden] {
+    display: none;
+  }
+
+  .mock-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.6cqi;
+  }
+
+  .mock-card {
+    display: flex;
+    align-items: center;
+    gap: 1.2cqi;
+    padding: 1.5cqi;
+    border-radius: 1.2cqi;
+    border: 1px solid var(--site-line);
+    background: var(--site-surface);
+    line-height: 1.3;
+  }
+
+  .mock-card-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 3.6cqi;
+    block-size: 3.6cqi;
+    border-radius: 1cqi;
+    background: var(--site-brand-soft);
+    color: var(--site-brand);
+  }
+
+  .mock-card-icon :global(svg) {
+    inline-size: 2cqi;
+    block-size: 2cqi;
+  }
+
+  .mock-card strong {
+    display: block;
+    font-size: 1.5cqi;
+  }
+
+  .mock-card small {
+    display: block;
+    font-size: 1.25cqi;
+    color: var(--site-muted);
+  }
+
+  .mock-reviews {
+    display: flex;
+    align-items: center;
+    gap: 2cqi;
+    padding-block: 2.2cqi;
+    padding-inline: 2.6cqi;
+    border-radius: 1.6cqi;
+    background: var(--site-brand-soft);
+    line-height: 1.3;
+  }
+
+  .mock-stars {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.3cqi;
+    color: oklch(0.78 0.16 75);
+  }
+
+  .mock-stars :global(svg) {
+    inline-size: 2.2cqi;
+    block-size: 2.2cqi;
+    fill: currentColor;
+  }
+
+  .mock-site .mock-reviews p {
+    flex: 1;
+    font-size: 2cqi;
+    font-weight: 600;
+  }
+
+  .mock-reviews small {
+    flex-shrink: 0;
+    font-size: 1.6cqi;
+    color: var(--site-muted);
+  }
+
+  /*
+   * Medium: the same site, scaled up for a preview pane about half the width
+   * of a desktop window
+   */
+  .mock-site--medium .mock-inner {
+    gap: 3.4cqi;
+    padding-block: 3.2cqi 4cqi;
+    padding-inline: 4.4cqi;
+    font-size: 2.3cqi;
+  }
+
+  .mock-site--medium .mock-logo {
+    gap: 1.1cqi;
+    font-size: 2.6cqi;
+  }
+
+  .mock-site--medium .mock-logo i {
+    inline-size: 3.1cqi;
+    block-size: 3.1cqi;
+  }
+
+  .mock-site--medium .mock-links {
+    gap: 2.8cqi;
+    font-size: 2.1cqi;
+  }
+
+  .mock-site--medium .mock-cta {
+    padding-block: 1cqi;
+    padding-inline: 2.4cqi;
+    font-size: 2cqi;
+  }
+
+  /* The illustration gets the larger share and bleeds into the padding */
+  .mock-site--medium .mock-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 2cqi;
+  }
+
+  .mock-site--medium .mock-visual-wrap {
+    margin-inline-end: -2cqi;
+  }
+
+  .mock-site--medium .mock-intro {
+    gap: 1.9cqi;
+  }
+
+  .mock-site--medium .mock-kicker {
+    font-size: 1.8cqi;
+  }
+
+  .mock-site--medium .mock-title {
+    font-size: 5.3cqi;
+  }
+
+  .mock-site--medium .mock-text {
+    font-size: 2.4cqi;
+  }
+
+  .mock-site--medium .mock-buttons {
+    gap: 1.4cqi;
+  }
+
+  .mock-site--medium .mock-btn {
+    padding-block: 1.4cqi;
+    padding-inline: 2.8cqi;
+    font-size: 2.1cqi;
+  }
+
+  .mock-site--medium .mock-cards {
+    gap: 2.2cqi;
+  }
+
+  .mock-site--medium .mock-card {
+    gap: 1.6cqi;
+    padding: 2cqi;
+    border-radius: 1.6cqi;
+  }
+
+  .mock-site--medium .mock-card-icon {
+    inline-size: 5cqi;
+    block-size: 5cqi;
+    border-radius: 1.4cqi;
+  }
+
+  .mock-site--medium .mock-card-icon :global(svg) {
+    inline-size: 2.8cqi;
+    block-size: 2.8cqi;
+  }
+
+  .mock-site--medium .mock-card strong {
+    font-size: 2.1cqi;
+  }
+
+  .mock-site--medium .mock-card small {
+    font-size: 1.7cqi;
+  }
+</style>
