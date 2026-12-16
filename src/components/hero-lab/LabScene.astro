@@ -1,0 +1,1365 @@
+---
+/*
+ * The homepage hero animation: a client texts KittyCode, the homepage is
+ * coded beside a live preview, then pushed live and scored by Lighthouse.
+ *
+ * The timeline comes from the markup: groups of lines ([data-group]) play in
+ * data-order, each line typing at a steady speed. A line's data-reveal
+ * tokens run once it is typed: a section name shows that part of the mock
+ * site, and "@name" adds an is-name state class to the scene.
+ */
+import { Image } from "astro:assets";
+import Kitty from "@/assets/images/kitty.gif";
+import MockSite from "./MockSite.astro";
+import type { VisualKind } from "./MockVisual.astro";
+
+const allVisuals: VisualKind[] = ["mascot", "photos", "shop"];
+import {
+  ChevronLeft,
+  FileCode,
+  Gauge,
+  Lock,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  SquareTerminal,
+} from "@lucide/astro";
+
+interface Props {
+  label: string;
+  /* "rotate" renders every illustration and shows the next one on each
+     visit */
+  visual?: VisualKind | "rotate";
+}
+
+const { label, visual = "mascot" } = Astro.props;
+const kinds = visual === "rotate" ? allVisuals : [visual];
+
+const visualCode: Record<VisualKind, { name: string; line: string }> = {
+  mascot: { name: "Mascot", line: '<Mascot pose="wave" />' },
+  photos: { name: "Gallery", line: "<Gallery photos={shopPhotos} />" },
+  shop: { name: "Shopfront", line: '<Shopfront sign="Open" />' },
+};
+
+interface Line {
+  text: string;
+  reveal?: string;
+  // Lines that only belong with one illustration
+  visual?: VisualKind;
+}
+
+const perVisual = (
+  make: (code: { name: string; line: string }) => Line,
+): Line[] => kinds.map((kind) => ({ ...make(visualCode[kind]), visual: kind }));
+
+// Alternatives share a line number, since only one of them stays
+const isAlternative = (line: Line) =>
+  line.visual !== undefined && line.visual !== kinds[0];
+
+function numberLines(lines: Line[], start = 0): number[] {
+  let count = start;
+  return lines.map((line) => (isAlternative(line) ? count : (count += 1)));
+}
+
+const altAttrs = (line: Line) => ({
+  "data-visual": line.visual,
+  hidden: isAlternative(line),
+});
+
+type Token = { kind: string; text: string };
+
+const codePattern =
+  /("[^"]*")|(<\/?[A-Za-z][\w.]*)|(\/?>)|([A-Za-z-]+)(?==)|(\b(?:import|from|const|export)\b|---)|([{}()[\]=,;.:])/g;
+
+function highlightCode(source: string): Token[] {
+  const tokens: Token[] = [];
+  let last = 0;
+  for (const match of source.matchAll(codePattern)) {
+    const index = match.index ?? 0;
+    if (index > last) tokens.push({ kind: "", text: source.slice(last, index) });
+    const [full, string, tagOpen, tagClose, attribute, keyword] = match;
+    let kind = "punc";
+    if (string) kind = "str";
+    else if (tagOpen) kind = /^<\/?[A-Z]/.test(tagOpen) ? "comp" : "tag";
+    else if (tagClose) kind = "tag";
+    else if (attribute) kind = "attr";
+    else if (keyword) kind = "kw";
+    tokens.push({ kind, text: full });
+    last = index + full.length;
+  }
+  if (last < source.length) tokens.push({ kind: "", text: source.slice(last) });
+  return tokens;
+}
+
+// Terminal lines: "$ " commands type out, everything else prints at once
+function highlightShell(source: string): Token[] {
+  if (source.startsWith("$ ")) {
+    return [
+      { kind: "prompt", text: "$ " },
+      { kind: "cmd", text: source.slice(2) },
+    ];
+  }
+  if (source.startsWith("✓")) return [{ kind: "ok", text: source }];
+  return [{ kind: "out", text: source }];
+}
+
+const isTyped = (line: Line) => line.text.startsWith("$ ");
+
+const liveCode: Line[] = [
+  { text: "---" },
+  { text: 'import Layout from "@/layouts/Layout.astro";' },
+  { text: 'import { Nav, Hero, Features } from "@/ui";' },
+  ...perVisual(({ name }) => ({ text: `import { ${name}, Reviews } from "@/ui";` })),
+  { text: "---" },
+  { text: '<Layout title="Your Business">' },
+  { text: '  <Nav cta="Book now" />', reveal: "nav" },
+  { text: "  <Hero" },
+  { text: '    kicker="Now open"' },
+  { text: '    title="Your new website, ready to grow"' },
+  { text: '    text="Fast, accessible and easy to find."' },
+  { text: "  />", reveal: "intro" },
+  ...perVisual(({ line }) => ({ text: `  ${line}`, reveal: "visual" })),
+  { text: "  <Features items={features} />", reveal: "cards" },
+  { text: '  <Reviews from="google" />', reveal: "reviews" },
+  { text: "</Layout>" },
+];
+
+const liveDev: Line[] = [
+  { text: "$ npm run dev" },
+  { text: "  astro  ready in 312 ms" },
+  { text: "  Local  http://localhost:4321/" },
+];
+
+const liveShip: Line[] = [
+  { text: '$ git commit -am "New homepage"' },
+  { text: "$ git push" },
+  { text: "✓ Built in 4.1s" },
+  { text: "✓ Live at yourbusiness.co.uk", reveal: "@live" },
+];
+
+const liveNumbers = numberLines(liveCode);
+
+const scores = ["Performance", "Accessibility", "Best practices", "SEO"];
+---
+
+<div
+  class="lab"
+  data-finale="@scored"
+  data-visuals={kinds.length > 1 ? kinds.join(" ") : undefined}
+>
+  <div class="lab-stage" role="img" aria-label={label}>
+    <div class="win win--split" aria-hidden="true">
+      <div class="win-bar win-bar--editor">
+        <span class="dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span class="win-tabs">
+          <span class="win-tab is-active">
+            <FileCode />
+            index.astro
+          </span>
+          <span class="win-tab">
+            <FileCode />
+            global.css
+          </span>
+        </span>
+      </div>
+
+      <div class="split">
+        <div class="split-code">
+          <div
+            class="code-pane"
+            data-pane
+            data-group
+            data-order="2"
+            data-delay="500"
+          >
+            {liveCode.map((line, index) => (
+              <div
+                class="code-line"
+                style={`--n: ${line.text.length}`}
+                data-n={line.text.length}
+                data-reveal={line.reveal}
+                {...altAttrs(line)}
+              >
+                <span class="code-num">{liveNumbers[index]}</span>
+                <span class="code-text">{highlightCode(line.text).map((token) => token.kind ? <span class={`tk-${token.kind}`}>{token.text}</span> : token.text)}</span>
+              </div>
+            ))}
+          </div>
+
+          <div class="term">
+            <span class="term-head">
+              <SquareTerminal />
+              Terminal
+            </span>
+            <div class="term-pane" data-pane>
+              {[
+                { order: 1, delay: 0, lines: liveDev },
+                { order: 3, delay: 700, lines: liveShip },
+              ].map((group) => (
+                <div
+                  data-group
+                  data-order={group.order}
+                  data-delay={group.delay}
+                >
+                  {group.lines.map((line) => (
+                    <div
+                      class="code-line"
+                      style={`--n: ${isTyped(line) ? line.text.length : 1}`}
+                      data-n={isTyped(line) ? line.text.length : 0}
+                      data-reveal={line.reveal}
+                    >
+                      <span class="code-text">{highlightShell(line.text).map((token) => <span class={`tk-${token.kind}`}>{token.text}</span>)}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="split-preview" data-reload>
+          <div class="preview-bar">
+            <RotateCw class="preview-reload" />
+            <span class="preview-address">
+              <span class="addr-dev">localhost:4321</span>
+              <span class="addr-live">
+                <Lock />
+                yourbusiness.co.uk
+              </span>
+            </span>
+            <span class="live-pill">Live</span>
+          </div>
+          <div class="preview-body">
+            <MockSite layout="medium" visual={kinds} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lighthouse" aria-hidden="true">
+      <p class="lh-title">
+        <Gauge />
+        Lighthouse report
+      </p>
+      <div class="lh-scores">
+        {scores.map((score, index) => (
+          <span class="lh-score" style={`--i: ${index}`}>
+            <span class="lh-ring" />
+            <span class="lh-label">{score}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <div class="lab-phone" aria-hidden="true">
+      <div class="lab-phone-screen">
+        <span class="lab-phone-island"></span>
+        <div class="lab-phone-head">
+          <ChevronLeft class="lab-phone-back" />
+          <img src="/favicon.png" alt="" />
+          <span>
+            <strong>KittyCode Creative</strong>
+            <small>Available to Code</small>
+          </span>
+        </div>
+        <div class="lab-chat">
+          <p class="msg msg--them">Hey KittyCode, we need a new website!</p>
+          <p class="msg msg--them">Are you available to take us on?</p>
+          <p class="msg msg--us">
+            Sure thing! We can create a bespoke website tailored to your needs.
+          </p>
+          <p class="msg msg--them">Awesome. Thank you, KittyCode!</p>
+          <p class="msg msg--us" data-msg="start">
+            No worries. Creating the site now...
+          </p>
+          <div class="msg msg--us msg--sticker" data-msg="cat">
+            <Image src={Kitty} alt="" width={160} height={160} loading="eager" />
+          </div>
+          <p class="msg msg--us" data-msg="done">
+            All done! Your new website is live at <u>yourbusiness.co.uk</u>
+          </p>
+        </div>
+        <span class="lab-phone-input">Type your message...</span>
+        <span class="lab-phone-bar"></span>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="lab-toggle" data-state="playing" hidden>
+    <Pause class="lab-icon lab-icon--pause" aria-hidden="true" />
+    <Play class="lab-icon lab-icon--play" aria-hidden="true" />
+    <RotateCcw class="lab-icon lab-icon--replay" aria-hidden="true" />
+    <span class="lab-toggle-label">Pause animation</span>
+  </button>
+</div>
+
+<script>
+  const CHAR_MS = 26;
+  const LINE_GAP = 160;
+  const PRINT_GAP = 360;
+  const REVEAL_STAGGER = 220;
+  const FINALE_GAP = 900;
+  const STATE_CLASSES = [
+    "is-shown",
+    "is-typing",
+    "is-current",
+    "is-built",
+    "is-reloading",
+  ];
+
+  type Step = { at: number; run: () => void };
+
+  const VISUAL_KEY = "kc-hero-visual";
+  let pickedVisual: string | undefined;
+
+  // The next illustration in turn, so repeat visits see each one; first
+  // visits start at a random one. Every scene on a page shares the pick.
+  function pickVisual(kinds: string[]): string {
+    if (pickedVisual && kinds.includes(pickedVisual)) return pickedVisual;
+    let index = Math.floor(Math.random() * kinds.length);
+    try {
+      const last = kinds.indexOf(localStorage.getItem(VISUAL_KEY) ?? "");
+      if (last !== -1) index = (last + 1) % kinds.length;
+      localStorage.setItem(VISUAL_KEY, kinds[index]);
+    } catch {
+      // Storage blocked: the random pick stands
+    }
+    pickedVisual = kinds[index];
+    return pickedVisual;
+  }
+
+  function keepVisual(lab: HTMLElement): void {
+    const kinds = (lab.dataset.visuals ?? "").split(" ").filter(Boolean);
+    if (kinds.length < 2) return;
+    const kind = pickVisual(kinds);
+    lab.dataset.visual = kind;
+    lab.querySelectorAll<HTMLElement>("[data-visual]").forEach((el) => {
+      if (el.dataset.visual === kind) el.hidden = false;
+      else el.remove();
+    });
+  }
+
+  function initLab(lab: HTMLElement): void {
+    if (lab.dataset.ready) return;
+    lab.dataset.ready = "true";
+    keepVisual(lab);
+    lab.classList.add("has-js");
+    lab.style.setProperty("--char-ms", `${CHAR_MS}ms`);
+
+    const stage = lab.querySelector<HTMLElement>(".lab-stage")!;
+    const toggle = lab.querySelector<HTMLButtonElement>(".lab-toggle");
+    const toggleLabel = toggle?.querySelector<HTMLElement>(".lab-toggle-label");
+    const reload = lab.querySelector<HTMLElement>("[data-reload]");
+    const groups = [...lab.querySelectorAll<HTMLElement>("[data-group]")].sort(
+      (a, b) => Number(a.dataset.order) - Number(b.dataset.order),
+    );
+
+    function follow(line: HTMLElement) {
+      const pane = line.closest<HTMLElement>("[data-pane]");
+      if (!pane) return;
+      requestAnimationFrame(() => {
+        const paneTop = pane.getBoundingClientRect().top;
+        const bottom =
+          line.getBoundingClientRect().bottom - paneTop + pane.scrollTop + 8;
+        if (bottom > pane.scrollTop + pane.clientHeight) {
+          pane.scrollTo({ top: bottom - pane.clientHeight, behavior: "smooth" });
+        }
+      });
+    }
+
+    function showLine(line: HTMLElement) {
+      const pane = line.closest("[data-pane]");
+      pane
+        ?.querySelectorAll(".is-current")
+        .forEach((el) => el.classList.remove("is-current"));
+      line.classList.add("is-shown", "is-typing");
+      if (Number(line.dataset.n) > 0) line.classList.add("is-current");
+      follow(line);
+    }
+
+    function reveal(token: string) {
+      if (token.startsWith("@")) {
+        lab.classList.add(`is-${token.slice(1)}`);
+        return;
+      }
+      lab
+        .querySelectorAll(`[data-part~="${token}"]`)
+        .forEach((part) => part.classList.add("is-built"));
+      if (reload) {
+        reload.classList.remove("is-reloading");
+        void reload.offsetWidth;
+        reload.classList.add("is-reloading");
+      }
+    }
+
+    function showMessage(name: string) {
+      lab.querySelector(`[data-msg="${name}"]`)?.classList.add("is-shown");
+    }
+
+    function plan(): Step[] {
+      const steps: Step[] = [];
+      const at = (time: number, run: () => void) => steps.push({ at: time, run });
+
+      at(400, () => showMessage("start"));
+      at(1100, () => showMessage("cat"));
+      let time = 900;
+
+      groups.forEach((group) => {
+        time += Number(group.dataset.delay ?? 400);
+        group.querySelectorAll<HTMLElement>(".code-line").forEach((line) => {
+          const chars = Number(line.dataset.n);
+          const start = time;
+          at(start, () => showLine(line));
+          time += chars > 0 ? chars * CHAR_MS + LINE_GAP : PRINT_GAP;
+
+          const tokens = (line.dataset.reveal ?? "").split(" ").filter(Boolean);
+          tokens.forEach((token, index) =>
+            at(time + index * REVEAL_STAGGER, () => reveal(token)),
+          );
+          if (tokens.length) time += tokens.length * REVEAL_STAGGER + 200;
+        });
+      });
+
+      const finale = (lab.dataset.finale ?? "").split(" ").filter(Boolean);
+      finale.forEach((token) => {
+        time += FINALE_GAP;
+        at(time, () => reveal(token));
+      });
+
+      time += 900;
+      at(time, () => showMessage("done"));
+      at(time + 2000, () => {});
+      return steps.sort((a, b) => a.at - b.at);
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      plan().forEach((step) => step.run());
+      return;
+    }
+
+    let steps: Step[] = [];
+    let nextStep = 0;
+    let elapsed = 0;
+    let lastFrame = 0;
+    let started = false;
+    let inView = false;
+    let paused = false;
+    let finished = false;
+    let frame = 0;
+    let frozen: Animation[] = [];
+
+    function reset() {
+      elapsed = 0;
+      nextStep = 0;
+      finished = false;
+      [...lab.classList]
+        .filter((name) => name.startsWith("is-"))
+        .forEach((name) => lab.classList.remove(name));
+      STATE_CLASSES.forEach((name) =>
+        lab
+          .querySelectorAll(`.${name}`)
+          .forEach((el) => el.classList.remove(name)),
+      );
+      lab
+        .querySelectorAll<HTMLElement>("[data-pane]")
+        .forEach((pane) => (pane.scrollTop = 0));
+      steps = plan();
+    }
+
+    // Pausing also holds every CSS animation and transition in the scene
+    function freeze() {
+      frozen = stage
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.playState === "running");
+      frozen.forEach((animation) => animation.pause());
+    }
+
+    function thaw() {
+      frozen.forEach((animation) => animation.play());
+      frozen = [];
+    }
+
+    function setToggle(state: "playing" | "paused" | "finished") {
+      if (!toggle || !toggleLabel) return;
+      toggle.dataset.state = state;
+      toggleLabel.textContent =
+        state === "playing"
+          ? "Pause animation"
+          : state === "paused"
+            ? "Play animation"
+            : "Replay animation";
+    }
+
+    function tick(now: number) {
+      frame = 0;
+      if (!started || paused || !inView || finished) return;
+      elapsed += Math.min(now - lastFrame, 100);
+      lastFrame = now;
+
+      while (nextStep < steps.length && steps[nextStep].at <= elapsed) {
+        steps[nextStep].run();
+        nextStep += 1;
+      }
+      if (nextStep >= steps.length) {
+        finished = true;
+        setToggle("finished");
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function run() {
+      if (frame || !started || paused || !inView || finished) return;
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+
+    reset();
+
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener("click", () => {
+        if (finished) {
+          reset();
+          paused = false;
+          setToggle("playing");
+        } else {
+          paused = !paused;
+          if (paused) freeze();
+          else thaw();
+          setToggle(paused ? "paused" : "playing");
+        }
+        run();
+      });
+    }
+
+    // Start once the scene is on screen, and stop the clock while it is off
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        if (inView) started = true;
+        run();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(stage);
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>(".lab").forEach(initLab);
+  });
+</script>
+
+<style>
+  @property --score {
+    syntax: "<integer>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .lab {
+    --char-ms: 26ms;
+
+    /* The client's site */
+    --site-bg: light-dark(oklch(0.985 0.003 80), oklch(0.12 0 0));
+    --site-ink: light-dark(oklch(0.22 0.01 60), oklch(0.96 0 0));
+    --site-muted: light-dark(oklch(0.5 0.01 60), oklch(0.7 0 0));
+    --site-line: light-dark(oklch(0.9 0.005 80), oklch(0.27 0 0));
+    --site-surface: light-dark(oklch(1 0 0), oklch(0.17 0 0));
+    --site-chrome: light-dark(oklch(0.955 0.004 80), oklch(0.16 0 0));
+    --site-brand: oklch(0.52 0.1 185);
+    --site-brand-soft: light-dark(oklch(0.93 0.05 185), oklch(0.3 0.06 185));
+
+    /* The code editor and terminal */
+    --ed-bg: light-dark(oklch(0.21 0.015 265), oklch(0.14 0 0));
+    --ed-bar: light-dark(oklch(0.25 0.015 265), oklch(0.18 0 0));
+    --ed-line: oklch(1 0 0 / 0.08);
+    --ed-text: oklch(0.9 0.01 265);
+    --ed-muted: oklch(0.62 0.02 265);
+    --tk-tag: oklch(0.74 0.15 25);
+    --tk-comp: oklch(0.77 0.12 215);
+    --tk-attr: oklch(0.83 0.11 85);
+    --tk-str: oklch(0.8 0.13 145);
+    --tk-kw: oklch(0.74 0.14 305);
+    --tk-punc: oklch(0.68 0.02 265);
+    --tk-ok: oklch(0.8 0.16 150);
+    --live: oklch(0.6 0.15 155);
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  }
+
+  /* Sunset stage; everything inside is sized from its width */
+  .lab-stage {
+    position: relative;
+    container-type: inline-size;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(ellipse 55% 65% at 88% 12%, oklch(0.78 0.16 65 / 0.9), transparent 65%),
+      radial-gradient(ellipse 65% 75% at 8% 95%, oklch(0.36 0.14 345 / 0.95), transparent 70%),
+      linear-gradient(135deg, oklch(0.64 0.19 42), oklch(0.52 0.2 28) 45%, oklch(0.32 0.12 330));
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.14),
+      0 50px 120px -30px hsl(from var(--primary) h s l / 0.45);
+  }
+
+  .lab-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: radial-gradient(oklch(1 0 0 / 0.16) 1px, transparent 1.4px);
+    background-size: 1.25rem 1.25rem;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent 80%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent 80%);
+    pointer-events: none;
+  }
+
+  .win {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1cqi;
+    box-shadow:
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)),
+      0 3.5cqi 7cqi rgb(40 10 0 / 0.35);
+    user-select: none;
+  }
+
+  .win :global(svg) {
+    flex-shrink: 0;
+    inline-size: 1.1cqi;
+    block-size: 1.1cqi;
+  }
+
+  .win-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.2cqi;
+    flex-shrink: 0;
+    block-size: 3.2cqi;
+    padding-inline: 1.2cqi;
+    font-size: 0.95cqi;
+  }
+
+  .win-bar--editor {
+    background: var(--ed-bar);
+    color: var(--ed-muted);
+    border-block-end: 1px solid var(--ed-line);
+  }
+
+  .dots {
+    display: flex;
+    gap: 0.5cqi;
+  }
+
+  .dots i {
+    inline-size: 0.85cqi;
+    block-size: 0.85cqi;
+    border-radius: 50%;
+    background: var(--error);
+  }
+
+  .dots i:nth-child(2) {
+    background: var(--warning);
+  }
+
+  .dots i:nth-child(3) {
+    background: var(--success);
+  }
+
+  .win-tabs {
+    display: flex;
+    align-self: stretch;
+    align-items: end;
+    gap: 0.2cqi;
+    margin-inline-start: 1cqi;
+  }
+
+  .win-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5cqi;
+    block-size: 2.5cqi;
+    padding-inline: 1.1cqi;
+    border-start-start-radius: 0.6cqi;
+    border-start-end-radius: 0.6cqi;
+  }
+
+  .win-tab.is-active {
+    background: var(--ed-bg);
+    color: var(--ed-text);
+  }
+
+  .win-tab :global(svg) {
+    color: var(--tk-comp);
+  }
+
+  .preview-address {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45cqi;
+    flex: 1;
+    max-inline-size: 26cqi;
+    block-size: 2.1cqi;
+    margin-inline: auto;
+    border-radius: 999px;
+    background: var(--site-surface);
+    border: 1px solid var(--site-line);
+    color: var(--site-muted);
+  }
+
+  .live-pill {
+    padding-block: 0.3cqi;
+    padding-inline: 0.9cqi;
+    border-radius: 999px;
+    background: var(--live);
+    color: oklch(1 0 0);
+    font-size: 0.85cqi;
+    font-weight: 600;
+    opacity: 0;
+    scale: 0.8;
+    transition:
+      opacity 0.4s ease,
+      scale 0.4s ease;
+  }
+
+  .lab.is-live .live-pill {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .code-line {
+    position: relative;
+    display: flex;
+    white-space: pre;
+  }
+
+  .code-line[hidden] {
+    display: none;
+  }
+
+  .lab.has-js .code-line:not(.is-shown) {
+    display: none;
+  }
+
+  .code-num {
+    flex-shrink: 0;
+    inline-size: 3ch;
+    margin-inline-end: 2ch;
+    text-align: end;
+    color: var(--ed-muted);
+    opacity: 0.55;
+  }
+
+  .code-text {
+    display: inline-block;
+    color: var(--ed-text);
+  }
+
+  .code-line.is-typing:not([data-n="0"]) .code-text {
+    animation: type calc(var(--n) * var(--char-ms)) steps(var(--n), end) both;
+  }
+
+  .code-line.is-shown[data-n="0"] {
+    animation: printLine 0.3s ease both;
+  }
+
+  .code-line.is-current::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.2em;
+    inset-inline-start: var(--caret-start, 5ch);
+    inline-size: 2px;
+    background: oklch(0.85 0.12 65);
+    animation:
+      caretMove calc(var(--n) * var(--char-ms)) steps(var(--n), end) both,
+      blink 1s step-end calc(var(--n) * var(--char-ms)) infinite;
+  }
+
+  .tk-tag {
+    color: var(--tk-tag);
+  }
+
+  .tk-comp {
+    color: var(--tk-comp);
+  }
+
+  .tk-attr {
+    color: var(--tk-attr);
+  }
+
+  .tk-str {
+    color: var(--tk-str);
+  }
+
+  .tk-kw {
+    color: var(--tk-kw);
+  }
+
+  .tk-punc {
+    color: var(--tk-punc);
+  }
+
+  .tk-prompt {
+    color: var(--tk-kw);
+  }
+
+  .tk-cmd {
+    color: var(--ed-text);
+  }
+
+  .tk-ok {
+    color: var(--tk-ok);
+  }
+
+  .tk-out {
+    color: var(--ed-muted);
+  }
+
+  .term-pane {
+    --caret-start: 0px;
+
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+    font-family: var(--mono);
+    line-height: 1.65;
+  }
+
+  .win--split {
+    inset-block-start: 6%;
+    inset-inline-start: 2.5%;
+    inline-size: 76%;
+    block-size: 99%;
+    background: var(--ed-bg);
+  }
+
+  .split {
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+
+  .split-code {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border-inline-end: 1px solid var(--ed-line);
+  }
+
+  .code-pane {
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+    padding-block: 1.4cqi;
+    padding-inline: 0.4cqi 0.8cqi;
+    font-family: var(--mono);
+    font-size: 0.9cqi;
+    line-height: 1.7;
+  }
+
+  .term {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    block-size: 14cqi;
+    border-block-start: 1px solid var(--ed-line);
+  }
+
+  .term-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5cqi;
+    padding-block: 0.8cqi 0.4cqi;
+    padding-inline: 1.4cqi;
+    font-size: 0.78cqi;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ed-muted);
+  }
+
+  .win--split .term-pane {
+    padding-inline: 1.4cqi;
+    font-size: 0.88cqi;
+  }
+
+  .split-preview {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    background: var(--site-bg);
+  }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8cqi;
+    flex-shrink: 0;
+    block-size: 3.2cqi;
+    padding-inline: 1cqi;
+    background: var(--site-chrome);
+    border-block-end: 1px solid var(--site-line);
+    color: var(--site-muted);
+    font-size: 0.85cqi;
+  }
+
+  .addr-live {
+    display: none;
+    align-items: center;
+    gap: 0.4cqi;
+  }
+
+  .lab.is-live .addr-dev {
+    display: none;
+  }
+
+  .lab.is-live .addr-live {
+    display: inline-flex;
+  }
+
+  .preview-body {
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  /* A thin bar runs along the top of the preview on every hot reload */
+  .split-preview::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 3.2cqi;
+    inset-inline: 0;
+    block-size: 2px;
+    background: var(--site-brand);
+    transform-origin: left;
+    scale: 0 1;
+    opacity: 0;
+  }
+
+  .split-preview.is-reloading::after {
+    animation: reloadBar 0.7s ease-out;
+  }
+
+  .split-preview.is-reloading :global(.preview-reload) {
+    animation: spin 0.6s ease-out;
+  }
+
+  /* Site sections wait for their code before they appear */
+  .lab :global(.mock-site [data-part]) {
+    transition:
+      opacity 0.5s ease,
+      translate 0.5s ease;
+  }
+
+  .lab.has-js :global(.mock-site [data-part]:not(.is-built)) {
+    opacity: 0;
+    translate: 0 1.2cqi;
+  }
+
+  .lighthouse {
+    position: absolute;
+    z-index: 4;
+    /* Fills the gap between the code and the terminal, past the window edge */
+    inset-block-start: 59%;
+    inset-inline-start: 0.5%;
+    inline-size: 27%;
+    padding: 1.5cqi;
+    border-radius: 1cqi;
+    background: var(--site-surface);
+    color: var(--site-ink);
+    box-shadow:
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1)),
+      0 3cqi 6cqi rgb(40 10 0 / 0.35);
+    opacity: 0;
+    translate: 0 2cqi;
+    scale: 0.96;
+    transition:
+      opacity 0.5s ease,
+      translate 0.5s ease,
+      scale 0.5s ease;
+    user-select: none;
+  }
+
+  .lab.is-scored .lighthouse,
+  .lab:not(.has-js) .lighthouse {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  .lh-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6cqi;
+    margin: 0 0 1.4cqi;
+    font-size: 1.05cqi;
+    font-weight: 700;
+  }
+
+  .lh-title :global(svg) {
+    inline-size: 1.3cqi;
+    block-size: 1.3cqi;
+    color: var(--live);
+  }
+
+  .lh-scores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6cqi;
+  }
+
+  .lh-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7cqi;
+    text-align: center;
+  }
+
+  .lh-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 4.8cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    counter-reset: score var(--score);
+    background: light-dark(oklch(0.95 0.04 155), oklch(0.25 0.05 155));
+    color: var(--live);
+    font-size: 1.35cqi;
+    font-weight: 700;
+  }
+
+  .lh-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(var(--live) calc(var(--score) * 1%), transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.4cqi), black calc(100% - 0.35cqi));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 0.4cqi), black calc(100% - 0.35cqi));
+  }
+
+  .lh-ring::after {
+    content: counter(score);
+    position: relative;
+  }
+
+  .lab.is-scored .lh-ring {
+    animation: score 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.4s + var(--i) * 0.15s) both;
+  }
+
+  .lab:not(.has-js) .lh-ring {
+    --score: 100;
+  }
+
+  .lh-label {
+    font-size: 0.82cqi;
+    line-height: 1.2;
+    color: var(--site-muted);
+  }
+
+  .lab-phone {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: 2%;
+    inset-block-end: 24%;
+    inline-size: 21cqi;
+    aspect-ratio: 9 / 19.5;
+    padding: 0.35cqi;
+    border-radius: 3.3cqi;
+    background: light-dark(var(--foreground), oklch(0.22 0 0));
+    border: 1px solid hsl(from var(--white) h s l / 0.14);
+    box-shadow:
+      0 0 0 2px light-dark(var(--foreground), oklch(0.18 0 0)),
+      0 3.5cqi 8cqi rgb(0 0 0 / 0.45);
+    user-select: none;
+  }
+
+  .lab-phone-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 2.8cqi;
+    background: var(--background);
+  }
+
+  .lab-phone-island {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.7cqi;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    inline-size: 5.8cqi;
+    block-size: 1.7cqi;
+    border-radius: 999px;
+    background: black;
+  }
+
+  .lab-phone-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6cqi;
+    padding-block: 3.4cqi 0.8cqi;
+    padding-inline: 0.9cqi;
+    background: linear-gradient(-90deg, var(--primary), var(--secondary));
+    color: var(--white);
+    line-height: 1.25;
+  }
+
+  .lab-phone-head :global(.lab-phone-back) {
+    inline-size: 1.2cqi;
+    block-size: 1.2cqi;
+    stroke-width: 2.4;
+  }
+
+  .lab-phone-head img {
+    inline-size: 2.5cqi;
+    block-size: 2.5cqi;
+  }
+
+  .lab-phone-head span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab-phone-head strong {
+    font-size: 1.1cqi;
+  }
+
+  .lab-phone-head small {
+    font-size: 0.88cqi;
+    font-weight: 500;
+  }
+
+  .lab-chat {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.55cqi;
+    overflow: hidden;
+    padding: 0.8cqi;
+    font-size: 1.1cqi;
+    line-height: 1.35;
+    -webkit-mask-image: linear-gradient(transparent, black 3cqi);
+    mask-image: linear-gradient(transparent, black 3cqi);
+  }
+
+  .msg {
+    flex-shrink: 0;
+    max-inline-size: 86%;
+    margin: 0;
+    padding-block: 0.55cqi;
+    padding-inline: 0.8cqi;
+    border-radius: 0.9cqi;
+    color: var(--foreground);
+    font-size: 1.1cqi;
+    line-height: 1.35;
+  }
+
+  .msg--us {
+    align-self: flex-start;
+    background: var(--primary-background);
+    border-end-start-radius: 2px;
+  }
+
+  .msg--us.msg--sticker {
+    padding: 0;
+    background: none;
+  }
+
+  .msg--sticker :global(img) {
+    display: block;
+    inline-size: 6.5cqi;
+    block-size: auto;
+  }
+
+  .msg--them {
+    align-self: flex-end;
+    text-align: end;
+    background: var(--accent-3-background);
+    border-end-end-radius: 2px;
+  }
+
+  .lab.has-js .msg[data-msg]:not(.is-shown) {
+    display: none;
+  }
+
+  .msg[data-msg].is-shown {
+    transform-origin: left bottom;
+    animation: pop 0.45s ease both;
+  }
+
+  .lab-phone-input {
+    display: flex;
+    align-items: center;
+    min-block-size: 3cqi;
+    margin-block: 0.4cqi 1.9cqi;
+    margin-inline: 0.8cqi;
+    padding-inline: 0.9cqi;
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    color: hsl(from var(--foreground) h s l / 0.6);
+    font-size: 1cqi;
+  }
+
+  .lab-phone-bar {
+    position: absolute;
+    inset-block-end: 0.55cqi;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    inline-size: 7cqi;
+    block-size: 3px;
+    border-radius: 999px;
+    background: hsl(from var(--foreground) h s l / 0.55);
+  }
+
+  .lab-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    margin-block-start: 1rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    border: 1px solid hsl(from var(--foreground) h s l / 0.2);
+    /* Solid so the label stays legible over the glow behind it */
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  /* The window hangs below the stage on the left, so the toggle sits on
+     the right, just under the stage */
+  .lab {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab .lab-toggle {
+    align-self: flex-end;
+    margin-block-start: 0.875rem;
+  }
+
+  .lab-toggle[hidden] {
+    display: none;
+  }
+
+  .lab-toggle:hover {
+    color: var(--foreground);
+    border-color: var(--primary);
+  }
+
+  .lab-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .lab-toggle :global(.lab-icon) {
+    display: none;
+    flex-shrink: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .lab-toggle[data-state="playing"] :global(.lab-icon--pause),
+  .lab-toggle[data-state="paused"] :global(.lab-icon--play),
+  .lab-toggle[data-state="finished"] :global(.lab-icon--replay) {
+    display: block;
+  }
+
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes caretMove {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: calc(var(--n) * 1ch) 0;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes printLine {
+    from {
+      opacity: 0;
+      translate: 0 0.3em;
+    }
+  }
+
+  @keyframes reloadBar {
+    0% {
+      opacity: 1;
+      scale: 0 1;
+    }
+    70% {
+      opacity: 1;
+      scale: 1 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1 1;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes score {
+    to {
+      --score: 100;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+    80% {
+      scale: 1.04;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+</style>
