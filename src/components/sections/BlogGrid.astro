@@ -4,9 +4,7 @@ import { getCollection } from "astro:content";
 import { ArrowRight } from "@lucide/astro";
 
 interface Props {
-  /** Optional cap on how many posts to show (e.g. in a "more posts" section). */
   limit?: number;
-  /** Post id to leave out (e.g. the post currently being read). */
   excludeId?: string;
 }
 
@@ -187,7 +185,6 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft))
       grid-template-columns: 1fr;
     }
 
-    /* Compact list, chosen with the toggle in the listing header */
     :global(html[data-cards="compact"]) .blog-image {
       display: none;
     }

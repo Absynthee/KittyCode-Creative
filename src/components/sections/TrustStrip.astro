@@ -20,7 +20,6 @@ const items = [
         </li>
       ))}
     </ul>
-    <!-- Duplicate list purely for the seamless marquee loop on mobile -->
     <ul class="trust-list trust-list--clone" aria-hidden="true">
       {items.map(({ icon: Icon, label }) => (
         <li class="trust-item">
@@ -125,7 +124,6 @@ const items = [
     }
   }
 
-  /* Reduced motion: fall back to the static wrapped layout */
   @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
     .trust-marquee {
       justify-content: center;

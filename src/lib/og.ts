@@ -1,14 +1,8 @@
-// Add a page here to give it a generated OG card. Unlisted pages fall back to
-// /og-image.png. Read by src/pages/og/[...route].png.ts and Layout.astro.
-
 export interface OgEntry {
   title: string;
   description: string;
 }
 
-// Keys are the page path without leading/trailing slashes ("" is the home page).
-// Keep titles to one line and descriptions to ~2 lines, or the card text
-// collides with the baked-in URL footer.
 export const ogPages: Record<string, OgEntry> = {
   seo: {
     title: "SEO, AIO & GEO",
@@ -72,7 +66,6 @@ export const ogPages: Record<string, OgEntry> = {
   },
 };
 
-/** "/seo/" -> "seo", "/" -> "" */
 export function pathToOgKey(pathname: string): string {
   return pathname.replace(/^\/+|\/+$/g, "");
 }

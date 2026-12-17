@@ -28,7 +28,6 @@ interface Props {
 const { name, nameLines, role, bio, primaryCTA, secondaryCTA } = Astro.props;
 const questionnaireHref = "/services/website-questionnaire";
 
-// The part after " · " (the brand name) is dropped on phones to save space
 const [roleMain, ...roleRest] = (role ?? "").split(" · ");
 const roleBrand = roleRest.join(" · ");
 
@@ -41,7 +40,7 @@ const roleBrand = roleRest.join(" · ");
 
   const START_DELAY = 1200;
   const chatTimings = [0, 1000, 2500, 3500, 4500, 5500, 6500, 8500];
-  
+
   type Step = { at: number; run: () => void };
 
   function initHeroScene(): void {
@@ -95,7 +94,6 @@ const roleBrand = roleRest.join(" · ");
       endAt = steps[steps.length - 1].at + 600;
     }
 
-    // Pausing also holds every CSS animation and transition in the scene
     function freeze() {
       frozen = scene!
         .getAnimations({ subtree: true })
@@ -163,7 +161,6 @@ const roleBrand = roleRest.join(" · ");
       });
     }
 
-    // Start once the scene is on screen, and stop the clock while it is off
     const observer = new IntersectionObserver(
       (entries) => {
         inView = entries.some((entry) => entry.isIntersecting);
@@ -175,7 +172,6 @@ const roleBrand = roleRest.join(" · ");
     observer.observe(scene);
   }
 
-  // Initialize on first load and after every client-side navigation
   document.addEventListener("astro:page-load", initHeroScene);
 </script>
 
@@ -331,10 +327,7 @@ const roleBrand = roleRest.join(" · ");
   </div>
 
   <style>
-    /*
-     * Base layout (tablets): text and phone side by side. Desktop swaps to a
-     * centred headline over a wide stage; phones stack everything.
-     */
+
     .hero {
       position: relative;
       overflow: hidden;
@@ -345,7 +338,6 @@ const roleBrand = roleRest.join(" · ");
       background: var(--background);
     }
 
-    /* Dot grid with a warm glow, fading out at the edges */
     .hero-bg,
     .hero-glow,
     .hero-dots {
@@ -388,18 +380,17 @@ const roleBrand = roleRest.join(" · ");
     }
 
     .hero-container {
-      /* Smaller screens shrink the whole phone in proportion */
+
       --phone-scale: 0.9;
       --col-gap: clamp(2rem, 4vw, 3rem);
 
-      /* The title sizes itself from the width left beside the phone */
       container-type: inline-size;
       position: relative;
       display: grid;
       grid-template-columns:
         minmax(0, 1fr)
         calc(18.75rem * var(--phone-scale));
-      /* The empty rows either side centre the text on the phone */
+
       grid-template-areas:
         ". scene"
         "role scene"
@@ -418,7 +409,6 @@ const roleBrand = roleRest.join(" · ");
       padding-inline: 2rem;
     }
 
-    /* On tablets its children join the grid above; elsewhere it is a column */
     .hero-content {
       display: contents;
       flex-direction: column;
@@ -446,13 +436,11 @@ const roleBrand = roleRest.join(" · ");
 
     .hero-name {
       grid-area: title;
-      /* The padding keeps the heavy glyphs and descenders inside the clipped
-         gradient; the margins cancel it out */
+
       margin-block: calc(1.25rem - 0.4ch) -0.4ch;
       margin-inline: -0.4ch;
       padding: 0.4ch;
-      /* Two lines in the text column: "Eastbourne Web Design," is about
-         11.2em wide at black weight, so divide the column by a little more */
+
       font-size: clamp(
         1.75rem,
         (100cqi - var(--col-gap) - 18.75rem * var(--phone-scale)) / 11.6,
@@ -475,8 +463,7 @@ const roleBrand = roleRest.join(" · ");
       -webkit-text-fill-color: transparent;
       background-size: 300% 300%;
       background-position: 0% 50%;
-      /* The gradient only drifts on desktop: moving it repaints the whole
-         headline every frame, which is too heavy for phones */
+
       animation: slideInUp 0.8s ease-out 0.3s both;
     }
 
@@ -510,7 +497,7 @@ const roleBrand = roleRest.join(" · ");
     }
 
     .hero-buttons :global(.btn) {
-      /* Overrides the button's own fit-content width */
+
       inline-size: 100%;
       min-block-size: 3.625rem;
       min-inline-size: 0;
@@ -528,8 +515,6 @@ const roleBrand = roleRest.join(" · ");
         }
       }
 
-      /* Two lines would make the title small, so it takes three:
-         "Tailored For Everyone" is the longest, at about 9.9em */
       @container (max-width: 46rem) {
         .hero-name {
           font-size: clamp(
@@ -553,7 +538,6 @@ const roleBrand = roleRest.join(" · ");
       border-color: hsl(from var(--foreground) h s l / 0.32);
     }
 
-    /* Scene: the phone and its pause button, below desktop sizes */
     .hero-scene {
       grid-area: scene;
       margin-block-start: 1.75rem;
@@ -575,7 +559,7 @@ const roleBrand = roleRest.join(" · ");
       padding-inline: 1rem;
       border-radius: 999px;
       border: 1px solid hsl(from var(--foreground) h s l / 0.2);
-      /* Solid so the label stays legible over the glow behind it */
+
       background: var(--card);
       color: var(--foreground);
       font-size: 0.875rem;
@@ -611,7 +595,6 @@ const roleBrand = roleRest.join(" · ");
       display: block;
     }
 
-    /* Shared chat header text */
     .contact-info {
       display: flex;
       flex-direction: column;
@@ -630,7 +613,6 @@ const roleBrand = roleRest.join(" · ");
       color: var(--white);
     }
 
-    /* Phone mockup */
     .phone-container {
       position: relative;
       z-index: 3;
@@ -755,7 +737,6 @@ const roleBrand = roleRest.join(" · ");
       }
     }
 
-    /* With JS, each message appears when the script reveals it */
     .chat-container.is-playing .chat-message {
       display: none;
       animation-delay: 0s;
@@ -868,10 +849,6 @@ const roleBrand = roleRest.join(" · ");
       }
     }
 
-    /*
-     * Desktop: centred headline over the live coding scene, which brings its
-     * own sunset stage, phone and pause button.
-     */
     @media screen and (min-width: 1024px) {
       .hero {
         display: block;
@@ -926,7 +903,7 @@ const roleBrand = roleRest.join(" · ");
 
       .hero-bio {
         margin-inline: auto;
-        /* Three lines: it needs 62ch, with a little headroom */
+
         max-inline-size: 66ch;
         text-wrap: balance;
       }
@@ -963,7 +940,6 @@ const roleBrand = roleRest.join(" · ");
       }
     }
 
-    /* Phones: one column, with the phone centred under the buttons */
     @media screen and (max-width: 639.98px) {
       .hero {
         min-block-size: 0;
@@ -1026,7 +1002,6 @@ const roleBrand = roleRest.join(" · ");
         font-size: 1rem;
       }
 
-      /* Side by side, stacking only on very narrow screens */
       .hero-buttons {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -1044,7 +1019,6 @@ const roleBrand = roleRest.join(" · ");
       }
     }
 
-    /* Phones: everything centred above the centred phone */
     @media screen and (max-width: 639.98px) {
       .hero-content {
         align-items: center;
@@ -1065,7 +1039,6 @@ const roleBrand = roleRest.join(" · ");
       }
     }
 
-    /* Small phones: the title breaks onto four large lines */
     @media screen and (max-width: 479.98px) {
       .hero-name {
         font-size: clamp(2.25rem, 11vw, 3.5rem);

@@ -43,8 +43,6 @@ function generateStars(rating: number) {
     refreshExpandButtons();
   }
 
-  // Mobile only: the grid becomes a snap-scrolling track that auto-advances
-  // until the visitor swipes or drags, then stops for good.
   let teardownCarousel: (() => void) | null = null;
 
   function initReviewCarousel() {
@@ -116,7 +114,6 @@ function generateStars(rating: number) {
       timer = window.setInterval(() => goTo(activeIndex() + 1), AUTOPLAY_MS);
     };
 
-    // Stops autoplay permanently, so a review can't slide away mid-sentence.
     const engage = () => {
       engaged = true;
       stop();
@@ -130,8 +127,6 @@ function generateStars(rating: number) {
       });
     };
 
-    // One threshold for mouse and touch, so a short drag or quick flick
-    // advances and anything smaller settles back.
     const DRAG_START = 4;
 
     let dragging = false;
@@ -184,7 +179,6 @@ function generateStars(rating: number) {
           : startIndex;
 
       goTo(Math.min(Math.max(target, 0), cards.length - 1));
-      // Re-enabling snap mid-glide yanks the track, so wait for the end.
       settleTimer = window.setTimeout(
         () => scroller.classList.remove("is-dragging"),
         450,
@@ -443,7 +437,6 @@ function generateStars(rating: number) {
     content: "\201D";
   }
 
-  /* Long reviews are clamped, with a button to read the rest */
   .review-card:not(.expanded) .review-text p {
     display: -webkit-box;
     -webkit-box-orient: vertical;

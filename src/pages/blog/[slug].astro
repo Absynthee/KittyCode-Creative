@@ -14,7 +14,6 @@ export const getStaticPaths = (async () => {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
 
-  // Sorted newest first, so index - 1 is the newer post, index + 1 the older.
   return posts.map((entry, index) => ({
     params: { slug: entry.id },
     props: {
@@ -36,8 +35,6 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 const pageUrl = `${siteUrl}/blog/${entry.id}`;
-// Resolve the cover against the deploy origin (Astro.site is env-driven) so the
-// og:image works on preview/branch deploys, not just the production domain.
 const imageUrl = new URL(data.cover.src, Astro.site ?? siteUrl).href;
 
 const structuredData = {

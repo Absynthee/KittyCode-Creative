@@ -1,11 +1,8 @@
 ---
-// The compact-cards choice is stored per visitor and applied to <html>, so each
-// grid styles itself without knowing about this toggle.
 import Switch from "@/components/ui/Switch.astro";
 
 interface Props {
   title: string;
-  /** Heading id, so the surrounding section can point aria-labelledby at it. */
   id: string;
 }
 
@@ -13,7 +10,6 @@ const { title, id } = Astro.props;
 ---
 
 <script is:inline>
-  // Must run before the grid is parsed, or the images flash in first.
   try {
     if (localStorage.getItem("kc-compact-cards") === "compact") {
       document.documentElement.dataset.cards = "compact";
@@ -34,8 +30,6 @@ const { title, id } = Astro.props;
       ".compact-switch input[type='checkbox']",
     );
 
-    // Pages without a toggle must clear the flag, or they inherit a compact
-    // layout they offer no way out of.
     if (!input) {
       delete document.documentElement.dataset.cards;
       return;
@@ -72,7 +66,7 @@ const { title, id } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-s);
-    /* Tops up the --space-xs the section gives the grid below */
+
     margin-block-end: var(--space-2xs);
   }
 
@@ -80,7 +74,6 @@ const { title, id } = Astro.props;
     margin: 0;
   }
 
-  /* The toggle is a mobile affordance: the wider grids show images regardless */
   .list-header :global(.compact-switch) {
     display: none;
     flex-shrink: 0;

@@ -48,7 +48,6 @@ const ctaLink: NavItem = {
   ariaLabel: "Get a free quote from KittyCode Creative",
 };
 
-// Secondary links, shown in the mobile menu only
 const secondaryLinks: NavItem[] = [
   {
     label: "SEO, AIO & GEO",
@@ -77,7 +76,6 @@ const secondaryLinks: NavItem[] = [
   },
 ];
 
-// Footer link columns
 interface FooterColumn {
   title: string;
   links: FooterNavItem[];
@@ -158,7 +156,6 @@ const footerColumns: FooterColumn[] = [
   },
 ];
 
-// Footer legal links (rendered separately, below the main footer nav)
 const legalLinks: FooterNavItem[] = [
   {
     label: "Privacy Policy",
@@ -172,7 +169,6 @@ const legalLinks: FooterNavItem[] = [
   },
 ];
 
-// Footer social links (@lucide/astro icons)
 const socialLinks: SocialItem[] = [
   {
     label: "Facebook",

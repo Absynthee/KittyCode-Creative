@@ -83,7 +83,6 @@ const avatarId = `avatar-${Math.random().toString(36).slice(2, 11)}`;
         setElementStyle(fallbackElement, "opacity", "1");
       });
 
-      // Cached images are already complete and never fire `load`.
       if (isImageLoaded(image)) {
         setElementStyle(image, "opacity", "1");
         setElementStyle(fallbackElement, "opacity", "0");
@@ -201,7 +200,7 @@ const avatarId = `avatar-${Math.random().toString(36).slice(2, 11)}`;
     background: hsl(from var(--card) h s l / 0.2);
     border-color: var(--border);
     color: hsl(from var(--foreground) h s l / 0.7);
-    /* outline: 1px solid hsl(from currentColor h s l / 0.8); */
+
   }
 
   .avatar--primary {
@@ -299,7 +298,7 @@ const avatarId = `avatar-${Math.random().toString(36).slice(2, 11)}`;
 
   @media screen and (max-width: 768px) {
     .avatar:hover {
-      transform: none; /* Reduce hover effects on mobile */
+      transform: none;
     }
   }
 </style>

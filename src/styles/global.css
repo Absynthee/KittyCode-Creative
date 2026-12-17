@@ -1,5 +1,5 @@
 :root {
-  /* custom styles for light */
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
 
@@ -39,7 +39,7 @@
 }
 
 .dark {
-  /* custom styles for dark */
+
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --primary: oklch(0.6666 0.2077 37.58);
@@ -64,7 +64,7 @@
 }
 
 * {
-  /* custom spacing styles */
+
   --step--3: clamp(0.6813rem, 0.6772rem + 0.0203vw, 0.7rem);
   --step--2: clamp(0.7813rem, 0.7772rem + 0.0203vw, 0.8rem);
   --step--1: clamp(0.9375rem, 0.924rem + 0.0676vw, 1rem);
@@ -85,7 +85,6 @@
   --space-2xl: clamp(4.5rem, 4.3261rem + 0.8696vw, 5rem);
   --space-3xl: clamp(6.75rem, 6.4891rem + 1.3043vw, 7.5rem);
 
-  /* custom fonts */
   --font-family: "Inter Variable", "Inter", sans-serif;
   --font-family-heading: "Inter Variable", "Inter", sans-serif;
 
@@ -165,8 +164,6 @@ h6,
   isolation: isolate;
 }
 
-/* css reset end */
-
 body {
   min-block-size: 100dvh;
   line-height: 1.45;
@@ -241,7 +238,6 @@ main {
   }
 }
 
-/* on small screens, shift the whole type scale down one step */
 @media (max-width: 640px) {
   * {
     --step--3: clamp(0.5813rem, 0.5772rem + 0.0203vw, 0.6rem);
@@ -268,7 +264,6 @@ main {
   inline-size: 100%;
 }
 
-/*  divider between sections */
 .section:not(:first-of-type)::before {
   content: "";
   position: absolute;
@@ -335,8 +330,6 @@ main {
   }
 }
 
-/* Home page rhythm: sections sit closer together, with no dividers, and
-   their headers line up to the start edge on phones */
 main.home .section {
   padding-block: clamp(4rem, 2.8rem + 4vw, 6.5rem) 0;
 }
@@ -355,7 +348,6 @@ main.home .section.section > h2 + p {
   color: hsl(from var(--foreground) h s l / 0.72);
 }
 
-/* Home cards sit on a solid card surface with a hairline border */
 main.home :is(.icon-card, .portfolio-link) {
   background: var(--card);
   border-color: hsl(from var(--foreground) h s l / 0.1);

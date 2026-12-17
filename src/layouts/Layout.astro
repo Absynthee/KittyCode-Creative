@@ -30,7 +30,6 @@ const {
   updatedDate,
 } = Astro.props;
 
-// An explicit image wins, then a generated card, then the sitewide default.
 const ogImage = image ?? ogImageForPath(Astro.url.pathname);
 ---
 

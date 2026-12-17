@@ -7,7 +7,6 @@ import Radio from "@/components/ui/Radio.astro";
 import { abs } from "@/lib/schema";
 
 interface Props {
-  /** Web3Forms access key */
   accessKey?: string;
   variant?:
     | "default"
@@ -72,7 +71,6 @@ const timelines = [
     <input type="hidden" name="access_key" value={accessKey} />
     <input type="hidden" name="subject" value="Website Questionnaire" />
     <input type="hidden" name="from_name" value="KittyCode Creative Website" />
-    {/* No-JS fallback: Web3Forms redirects here after a native POST */}
     <input type="hidden" name="redirect" value={abs("/thank-you")} />
 
     <h3 class="questionnaire-heading">Your Details</h3>
@@ -274,7 +272,6 @@ const timelines = [
       </fieldset>
     </div>
 
-    {/* Honeypot field for spam bots */}
     <input
       type="checkbox"
       name="botcheck"
@@ -436,8 +433,6 @@ const timelines = [
 
         try {
           const formData = new FormData(form);
-          // The redirect field is only for the no-JS fallback; with fetch we
-          // navigate ourselves so Web3Forms returns JSON instead.
           formData.delete("redirect");
 
           const response = await fetch(form.action, {

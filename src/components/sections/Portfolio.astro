@@ -195,7 +195,6 @@ const projects = (await getCollection("projects", ({ data }) => !data.draft))
     }
   }
 
-  /* Carousel: a swipeable row of cards that peeks past the screen edge */
   @media (max-width: 600px) {
     .portfolio-grid[data-layout="carousel"] {
       display: flex;
@@ -236,7 +235,6 @@ const projects = (await getCollection("projects", ({ data }) => !data.draft))
     }
   }
 
-  /* Compact list, chosen with the toggle in the listing header */
   @media (max-width: 640px) {
     :global(html[data-cards="compact"]) .portfolio-image {
       display: none;

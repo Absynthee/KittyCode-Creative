@@ -1,17 +1,11 @@
-// Review.astro and the home page JSON-LD both read from here, so visible star
-// ratings always match the structured data. Google requires that for review
-// rich results.
-
 export interface CustomerReview {
   author_name: string;
   profile_photo_url: string;
   rating: number;
-  /** Month the review was left on Google, as YYYY-MM. */
   date: string;
   text: string;
 }
 
-/** Formats a review's YYYY-MM date for display, e.g. "May 2025". */
 export function formatReviewDate(date: string) {
   return new Intl.DateTimeFormat("en-GB", {
     month: "long",
@@ -19,9 +13,6 @@ export function formatReviewDate(date: string) {
     timeZone: "UTC",
   }).format(new Date(date));
 }
-
-// Dates are estimated from the relative times Google showed when these were
-// copied over on 8 Aug 2025 ("11 weeks ago", "7 months ago", "12 months ago").
 
 export const reviews: CustomerReview[] = [
   {
@@ -50,16 +41,10 @@ export const reviews: CustomerReview[] = [
   },
 ];
 
-/** Average star rating across all reviews, e.g. "5.0". */
 export const averageRating = (
   reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
 ).toFixed(1);
 
-/**
- * schema.org AggregateRating + Review nodes built from the reviews above, for
- * embedding in the Organization's JSON-LD. Only include this where the same
- * reviews are visible on the page.
- */
 export const reviewSchema = {
   aggregateRating: {
     "@type": "AggregateRating",
