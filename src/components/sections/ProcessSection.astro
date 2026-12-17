@@ -1,5 +1,11 @@
 ---
 import Process from "@/components/sections/Process.astro";
+
+interface Props {
+  variant?: "icon" | "numbered";
+}
+
+const { variant = "icon" } = Astro.props;
 ---
 
 <section id="how-it-works" class="section" aria-labelledby="how-it-works-title">
@@ -8,8 +14,7 @@ import Process from "@/components/sections/Process.astro";
   <p>
     We keep the process simple and friendly, so you always know what's
     happening, whether it's your first website or your fifth. Most projects take
-    somewhere between two weeks and two months from start to launch, depending
-    on how big they are.
+    two weeks to two months from start to launch, depending on size.
   </p>
-  <Process />
+  <Process variant={variant} />
 </section>

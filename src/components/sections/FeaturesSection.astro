@@ -1,5 +1,15 @@
 ---
 import Features from "@/components/sections/Features.astro";
+
+interface Props {
+  title?: string;
+  intro?: string;
+}
+
+const {
+  title = "What We Offer",
+  intro = "Every website we build comes with the essentials baked in. No upsells, no add-ons, no surprises: the only thing you'll ever buy separately is your domain name. Here's what you can expect as standard.",
+} = Astro.props;
 ---
 
 <section id="what-we-do" class="section" aria-labelledby="what-we-do-title">
@@ -10,11 +20,28 @@ import Features from "@/components/sections/Features.astro";
     <mark>everything but the cat-nip</mark>
   </sparkly-text>
 
-  <h2 id="what-we-do-title">What We Offer</h2>
-  <p>
-    Every website we build comes with the essentials baked in. No upsells, no
-    add-ons, no surprises: the only thing you'll ever buy separately is your
-    domain name. Here's what you can expect as standard.
-  </p>
+  <h2 id="what-we-do-title">{title}</h2>
+  <p>{intro}</p>
   <Features />
 </section>
+
+<style>
+  @media (max-width: 640px) {
+    #what-we-do :global(.card-grid[data-align="left"] .icon-card) {
+      grid-template-rows: auto auto;
+      align-items: start;
+      row-gap: 0.25rem;
+      padding: 1.125rem;
+    }
+
+    #what-we-do :global(.card-grid[data-align="left"] .icon-card-icon) {
+      grid-row: 1 / span 2;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+
+    #what-we-do :global(.card-grid[data-align="left"] .icon-card-body) {
+      grid-column: 2;
+    }
+  }
+</style>

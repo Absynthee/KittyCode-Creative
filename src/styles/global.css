@@ -344,6 +344,46 @@ main {
   }
 }
 
+/* Home page rhythm: sections sit closer together, with no dividers, and
+   their headers line up to the start edge on phones */
+main.home .section {
+  padding-block: clamp(4rem, 2.8rem + 4vw, 6.5rem) 0;
+}
+
+main.home .section::before {
+  display: none;
+}
+
+main.home .section > h2 {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+main.home .section.section > h2 + p {
+  margin-block-start: var(--space-xs);
+  max-inline-size: 64ch;
+  color: hsl(from var(--foreground) h s l / 0.72);
+}
+
+/* Home cards sit on a solid card surface with a hairline border */
+main.home :is(.icon-card, .portfolio-link) {
+  background: var(--card);
+  border-color: hsl(from var(--foreground) h s l / 0.1);
+  backdrop-filter: none;
+}
+
+@media (max-width: 768px) {
+  main.home .section {
+    justify-items: start;
+    padding-inline: 1.25rem;
+  }
+
+  main.home .section > h2,
+  main.home .section > p {
+    text-align: start;
+  }
+}
+
 .tag {
   font-size: var(--step--2);
   font-weight: 500;

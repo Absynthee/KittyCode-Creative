@@ -1,21 +1,183 @@
 ---
+import { Mail, MessageCircle, ClipboardList } from "@lucide/astro";
 import ContactForm from "@/components/sections/ContactForm.astro";
+
+const email = "hello@kittycodecreative.com";
+
+const links = [
+  { icon: Mail, text: email, href: `mailto:${email}` },
+  {
+    icon: MessageCircle,
+    text: "Message us on WhatsApp",
+    href: "https://wa.me/447480694425",
+    external: true,
+  },
+  {
+    icon: ClipboardList,
+    text: "Get a head start with the questionnaire",
+    href: "/services/website-questionnaire",
+  },
+];
 ---
 
-<section id="contact" class="section">
-  <sparkly-text
-    number-of-sparkles="5"
-    style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
-  >
-    <mark>Let's work together</mark>
-  </sparkly-text>
+<section id="contact" class="section contact-section" aria-labelledby="contact-title">
+  <div class="contact-card">
+    <div class="contact-intro">
+      <p class="contact-eyebrow">Ready when you are</p>
+      <h2 id="contact-title">Let's build something brilliant together</h2>
+      <p class="contact-text">
+        Whether you're starting fresh or refreshing an existing site, we'd love
+        to hear about your project. Get a free, no-obligation quote from our
+        Eastbourne web design studio today.
+      </p>
+    </div>
 
-  <h2>Contact</h2>
-  <p>
-    Ready to join the clowder? Tell us about your project and we'll get back to
-    you as soon as we can. Prefer email? Reach us at <a
-      href="mailto:hello@kittycodecreative.com">hello@kittycodecreative.com</a
-    >.
-  </p>
-  <ContactForm />
+    <ContactForm appearance="bare" />
+
+    <ul class="contact-links" role="list">
+      {
+        links.map(({ icon: Icon, text, href, external }) => (
+          <li>
+            <a
+              href={href}
+              target={external ? "_blank" : undefined}
+              rel={external ? "noopener noreferrer" : undefined}
+            >
+              <Icon size={22} aria-hidden="true" />
+              {text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
+
+<style>
+  :global(main.home) .contact-section {
+    padding-block-end: clamp(4rem, 2.6rem + 4.5vw, 7rem);
+  }
+
+  .contact-card {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "intro form"
+      "links form";
+    gap: 2rem 4rem;
+    padding: 3.5rem;
+    border-radius: 1.75rem;
+    border: 1px solid hsl(from var(--primary) h s l / 0.35);
+    background-color: color-mix(in oklab, var(--background), var(--primary) 4%);
+    background-image: radial-gradient(
+      ellipse 70% 80% at 0% 0%,
+      hsl(from var(--primary) h s l / 0.28),
+      transparent 70%
+    );
+    text-align: start;
+  }
+
+  .contact-intro {
+    grid-area: intro;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .contact-card :global(.contact-form) {
+    grid-area: form;
+  }
+
+  .contact-eyebrow {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-text);
+  }
+
+  .contact-intro h2 {
+    margin-block-start: 0.75rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .contact-text {
+    margin-block-start: 1rem;
+    max-inline-size: 56ch;
+    color: hsl(from var(--foreground) h s l / 0.8);
+  }
+
+  .contact-links {
+    grid-area: links;
+    align-self: start;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .contact-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: hsl(from var(--foreground) h s l / 0.35);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-links a:hover {
+    color: var(--primary-text);
+    text-decoration-color: currentColor;
+  }
+
+  .contact-links :global(svg) {
+    flex-shrink: 0;
+    color: var(--primary);
+  }
+
+  @media (max-width: 900px) {
+    .contact-card {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas:
+        "intro"
+        "form"
+        "links";
+      gap: 1.5rem;
+      padding-block: 1.75rem;
+      padding-inline: 1.25rem;
+      border-radius: 1.375rem;
+      background-image: radial-gradient(
+        ellipse 90% 50% at 0% 0%,
+        hsl(from var(--primary) h s l / 0.28),
+        transparent 70%
+      );
+    }
+
+    .contact-intro h2 {
+      font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    }
+
+    .contact-links {
+      padding-block-start: 1.25rem;
+      border-block-start: 1px solid hsl(from var(--foreground) h s l / 0.1);
+    }
+  }
+
+  @media (max-width: 768px) {
+    :global(main.home) .contact-section {
+      padding-inline: 1rem;
+    }
+  }
+</style>
