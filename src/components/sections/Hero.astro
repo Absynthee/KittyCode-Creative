@@ -1,21 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import Button from "@/components/ui/Button.astro";
+import LabScene from "@/components/hero-lab/LabScene.astro";
 
 import Kitty from "@/assets/images/kitty.gif";
-import {
-  Accessibility,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Lock,
-  Pause,
-  Play,
-  RotateCcw,
-  RotateCw,
-  Search,
-  Zap,
-} from "@lucide/astro";
+import { ChevronLeft, Pause, Play, RotateCcw } from "@lucide/astro";
 
 interface Props {
   name: string;
@@ -39,11 +28,10 @@ interface Props {
 const { name, nameLines, role, bio, primaryCTA, secondaryCTA } = Astro.props;
 const questionnaireHref = "/services/website-questionnaire";
 
-const siteCards = [
-  { icon: Accessibility, title: "Accessible", text: "For every visitor" },
-  { icon: Zap, title: "Lightning fast", text: "On every device" },
-  { icon: Search, title: "Easy to find", text: "On Google and AI" },
-];
+// The part after " · " (the brand name) is dropped on phones to save space
+const [roleMain, ...roleRest] = (role ?? "").split(" · ");
+const roleBrand = roleRest.join(" · ");
+
 ---
 
 <script>
@@ -53,17 +41,8 @@ const siteCards = [
 
   const START_DELAY = 1200;
   const chatTimings = [0, 1000, 2500, 3500, 4500, 5500, 6500, 8500];
-  const BUILD_START = START_DELAY + 8500 + 1000;
-  const MOVE = 850;
-  const BLOCK_GAP = 1400;
-
+  
   type Step = { at: number; run: () => void };
-  type PublishState = "idle" | "publishing" | "published";
-  const publishText: Record<PublishState, string> = {
-    idle: "Publish",
-    publishing: "Publishing",
-    published: "Published",
-  };
 
   function initHeroScene(): void {
     const scene = document.querySelector<HTMLElement>(".hero-scene");
@@ -72,134 +51,12 @@ const siteCards = [
     scene.dataset.ready = "true";
 
     const messages = [...chat.querySelectorAll<HTMLElement>(".chat-message")];
-    const browser = scene.querySelector<HTMLElement>(".browser-window");
-    const blocks = browser
-      ? [...browser.querySelectorAll<HTMLElement>(".site-block")]
-      : [];
-    const publish = scene.querySelector<HTMLElement>(".browser-publish");
-    const cursor = scene.querySelector<HTMLElement>(".scene-cursor");
-    const selection = scene.querySelector<HTMLElement>(".scene-selection");
     const toggle = scene.querySelector<HTMLButtonElement>(".scene-toggle");
     const toggleLabel = toggle?.querySelector<HTMLElement>(
       ".scene-toggle-label",
     );
 
-    function setPublish(state: PublishState) {
-      if (!publish) return;
-      publish.dataset.publish = state;
-      publish.textContent = publishText[state];
-    }
-
-    // Reduced motion: leave the finished, published site in place
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPublish("published");
-      browser?.classList.add("is-live");
-      return;
-    }
-
-    const showsStage = () =>
-      !!browser && getComputedStyle(browser).display !== "none";
-
-    // Moves an element to a point inside the scene, optionally without its
-    // transition (and optionally resizing it at the same time)
-    function place(
-      el: HTMLElement,
-      x: number,
-      y: number,
-      instant: boolean,
-      size?: { width: number; height: number },
-    ) {
-      if (instant) el.classList.add("no-transition");
-      el.style.translate = `${x}px ${y}px`;
-      if (size) {
-        el.style.inlineSize = `${size.width}px`;
-        el.style.blockSize = `${size.height}px`;
-      }
-      if (instant) {
-        void el.offsetWidth;
-        el.classList.remove("no-transition");
-      }
-    }
-
-    function moveCursor(target: Element, fx = 0.5, fy = 0.5, instant = false) {
-      if (!cursor) return;
-      const box = scene!.getBoundingClientRect();
-      const rect = target.getBoundingClientRect();
-      place(
-        cursor,
-        rect.left - box.left + rect.width * fx,
-        rect.top - box.top + rect.height * fy,
-        instant,
-      );
-    }
-
-    function click() {
-      if (!cursor) return;
-      cursor.classList.remove("is-clicking");
-      void cursor.offsetWidth;
-      cursor.classList.add("is-clicking");
-    }
-
-    function select(block: HTMLElement) {
-      if (!selection) return;
-      const pad = 6;
-      const box = scene!.getBoundingClientRect();
-      const rect = block.getBoundingClientRect();
-      place(
-        selection,
-        rect.left - box.left - pad,
-        rect.top - box.top - pad,
-        !selection.classList.contains("is-visible"),
-        { width: rect.width + pad * 2, height: rect.height + pad * 2 },
-      );
-      selection.classList.add("is-visible");
-    }
-
-    function buildSteps(): Step[] {
-      const list: Step[] = [];
-      const at = (time: number, run: () => void) =>
-        list.push({ at: BUILD_START + time, run });
-      const lastMessage = messages[messages.length - 1];
-
-      at(0, () => {
-        if (lastMessage) moveCursor(lastMessage, 0.3, 0.6, true);
-        cursor?.classList.add("is-visible");
-      });
-
-      let time = 500;
-      blocks.forEach((block) => {
-        at(time, () => moveCursor(block, 0.5, 0.45));
-        at(time + MOVE, () => {
-          click();
-          select(block);
-          block.classList.add("is-built");
-        });
-        time += BLOCK_GAP;
-      });
-
-      if (publish) {
-        at(time, () => {
-          selection?.classList.remove("is-visible");
-          moveCursor(publish, 0.4, 0.6);
-        });
-        at(time + MOVE, () => {
-          click();
-          setPublish("publishing");
-        });
-        at(time + MOVE + 1300, () => {
-          setPublish("published");
-          browser?.classList.add("is-live", "show-toast");
-        });
-        // The toast slides away again so it doesn't cover the finished site
-        at(time + MOVE + 4300, () => browser?.classList.remove("show-toast"));
-        time += MOVE + 2200;
-      }
-
-      at(time, () => cursor?.classList.remove("is-visible"));
-      // Let the toast finish before the scene counts as done
-      if (publish) at(time + 2400, () => {});
-      return list;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let elapsed = 0;
     let lastFrame = 0;
@@ -230,19 +87,11 @@ const siteCards = [
       finished = false;
       messages.forEach((message) => message.classList.remove("is-shown"));
       chat!.scrollTop = 0;
-      blocks.forEach((block) => block.classList.remove("is-built"));
-      browser?.classList.add("is-building");
-      browser?.classList.remove("is-live", "show-toast");
-      setPublish("idle");
-      cursor?.classList.remove("is-visible", "is-clicking");
-      selection?.classList.remove("is-visible");
 
       steps = messages.map((message, index) => ({
         at: START_DELAY + (chatTimings[index] ?? index * 1000),
         run: () => showMessage(message),
       }));
-      if (showsStage()) steps.push(...buildSteps());
-      steps.sort((a, b) => a.at - b.at);
       endAt = steps[steps.length - 1].at + 600;
     }
 
@@ -343,7 +192,7 @@ const siteCards = [
           number-of-sparkles="5"
           style="--sparkly-text-color: color-mix(in srgb, currentColor, var(--primary) 100%);"
         >
-          <mark class="hero-role">{role}</mark>
+          <mark class="hero-role">{roleMain}{roleBrand && <span class="hero-role-brand"> · {roleBrand}</span>}</mark>
         </sparkly-text>
       </div>
 
@@ -359,6 +208,7 @@ const siteCards = [
                       class:list={[
                         "hero-break",
                         {
+                          "hero-break--first": index === 0,
                           "hero-break--wide":
                             index === Math.ceil(nameLines.length / 2) - 1,
                         },
@@ -399,89 +249,6 @@ const siteCards = [
     </div>
 
     <div class="hero-scene">
-      <!-- Desktop only: the client's new site, built once the chat ends -->
-      <div class="browser-window" aria-hidden="true">
-        <div class="browser-toolbar">
-          <span class="browser-dots">
-            <i></i>
-            <i></i>
-            <i></i>
-          </span>
-          <span class="browser-nav">
-            <ChevronLeft size={15} />
-            <ChevronRight size={15} />
-            <RotateCw size={13} />
-          </span>
-          <span class="browser-address">
-            <Lock size={11} />
-            yourbusiness.co.uk
-          </span>
-          <span class="browser-publish" data-publish="idle">
-            Publish
-          </span>
-        </div>
-
-        <div class="site">
-          <div class="site-block site-nav">
-            <div class="site-content">
-              <span class="site-logo">
-                <i></i>Your Business
-              </span>
-              <span class="site-links">
-                <span>Home</span>
-                <span>About</span>
-                <span>Services</span>
-                <span>Contact</span>
-              </span>
-              <span class="site-cta">Book now</span>
-            </div>
-          </div>
-
-          <div class="site-hero">
-            <div class="site-block site-intro">
-              <div class="site-content">
-                <span class="site-kicker">Now taking bookings</span>
-                <p class="site-title">Your new website, ready to grow</p>
-                <p class="site-text">
-                  Fast, accessible and easy to find, on every device.
-                </p>
-                <span class="site-buttons">
-                  <span class="site-btn">Get in touch</span>
-                  <span class="site-btn site-btn--ghost">Our work</span>
-                </span>
-              </div>
-            </div>
-
-            <div class="site-block site-art">
-              <div class="site-content"></div>
-            </div>
-          </div>
-
-          <div class="site-block site-cards">
-            <div class="site-content">
-              {siteCards.map((card) => (
-                <span class="site-card">
-                  <span class="site-card-icon">
-                    <card.icon size={16} />
-                  </span>
-                  <span>
-                    <strong>{card.title}</strong>
-                    <small>{card.text}</small>
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div class="browser-toast">
-          <span class="browser-toast-icon">
-            <Check size={12} />
-          </span>
-          Your new website is live
-        </div>
-      </div>
-
       <div class="phone-container" aria-hidden="true">
         <div class="phone">
           <span class="phone-island"></span>
@@ -535,25 +302,6 @@ const siteCards = [
         </div>
       </div>
 
-      <span class="scene-selection" aria-hidden="true">
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-      </span>
-
-      <span class="scene-cursor" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24">
-          <path
-            d="M4 2.5v17.2l4.6-4.3 3.1 6.9 3-1.3-3.1-6.8h6.3z"
-            fill="#111"
-            stroke="#fff"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-          ></path>
-        </svg>
-      </span>
-
       <button type="button" class="scene-toggle" data-state="playing" hidden>
         <Pause
           class="scene-icon scene-icon--pause"
@@ -572,6 +320,13 @@ const siteCards = [
         />
         <span class="scene-toggle-label">Pause animation</span>
       </button>
+    </div>
+
+    <div class="hero-lab">
+      <LabScene
+        visual="rotate"
+        label="Animation: a client asks KittyCode for a new website by text message. A code editor writes the homepage while a live preview updates beside it, then the site is pushed live and a Lighthouse report scores it 100 in every category."
+      />
     </div>
   </div>
 
@@ -635,21 +390,27 @@ const siteCards = [
     .hero-container {
       /* Smaller screens shrink the whole phone in proportion */
       --phone-scale: 0.9;
+      --col-gap: clamp(2rem, 4vw, 3rem);
 
+      /* The title sizes itself from the width left beside the phone */
+      container-type: inline-size;
       position: relative;
       display: grid;
       grid-template-columns:
         minmax(0, 1fr)
         calc(18.75rem * var(--phone-scale));
+      /* The empty rows either side centre the text on the phone */
       grid-template-areas:
-        "role role"
-        "title title"
+        ". scene"
+        "role scene"
+        "title scene"
         "bio scene"
-        "buttons scene";
-      grid-template-rows: auto auto auto 1fr;
+        "buttons scene"
+        ". scene";
+      grid-template-rows: 1fr auto auto auto auto 1fr;
       justify-content: space-between;
       align-items: start;
-      gap: 0 clamp(2rem, 4vw, 3rem);
+      gap: 0 var(--col-gap);
       inline-size: 100%;
       max-inline-size: 1280px;
       margin-inline: auto;
@@ -680,15 +441,25 @@ const siteCards = [
 
     .hero-role {
       font-size: var(--step--1);
+      white-space: nowrap;
     }
 
     .hero-name {
       grid-area: title;
-      margin-block: 1.25rem -0.12em;
-      /* Room below the last line so descenders stay inside the clipped gradient */
-      padding-block-end: 0.12em;
-      font-size: clamp(2.75rem, 6vw, 4.75rem);
-      line-height: 1.02;
+      /* The padding keeps the heavy glyphs and descenders inside the clipped
+         gradient; the margins cancel it out */
+      margin-block: calc(1.25rem - 0.4ch) -0.4ch;
+      margin-inline: -0.4ch;
+      padding: 0.4ch;
+      /* Two lines in the text column: "Eastbourne Web Design," is about
+         11.2em wide at black weight, so divide the column by a little more */
+      font-size: clamp(
+        1.75rem,
+        (100cqi - var(--col-gap) - 18.75rem * var(--phone-scale)) / 11.6,
+        4.75rem
+      );
+      font-weight: 900;
+      line-height: 0.92;
       letter-spacing: -0.03em;
       text-wrap: balance;
       color: var(--primary-absolute);
@@ -703,9 +474,10 @@ const siteCards = [
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-size: 300% 300%;
-      animation:
-        gradientShift 20s ease-in-out infinite,
-        slideInUp 0.8s ease-out 0.3s both;
+      background-position: 0% 50%;
+      /* The gradient only drifts on desktop: moving it repaints the whole
+         headline every frame, which is too heavy for phones */
+      animation: slideInUp 0.8s ease-out 0.3s both;
     }
 
     .hero-break {
@@ -720,7 +492,6 @@ const siteCards = [
       grid-area: bio;
       margin-block-start: 1.5rem;
       font-size: var(--step-0);
-      line-height: 1.6;
       color: hsl(from var(--foreground) h s l / 0.8);
       max-inline-size: 56ch;
       text-wrap: pretty;
@@ -729,14 +500,18 @@ const siteCards = [
 
     .hero-buttons {
       grid-area: buttons;
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+      inline-size: 100%;
+      max-inline-size: 24rem;
       gap: 1rem;
       margin-block-start: 2.25rem;
       animation: fadeInUp 0.8s ease-out 1.4s both;
     }
 
     .hero-buttons :global(.btn) {
+      /* Overrides the button's own fit-content width */
+      inline-size: 100%;
       min-block-size: 3.625rem;
       min-inline-size: 0;
       margin-block: 0;
@@ -744,6 +519,30 @@ const siteCards = [
       padding-inline: 2rem;
       border-radius: var(--radius);
       font-size: 1.125rem;
+    }
+
+    @media screen and (min-width: 640px) {
+      @container (max-width: 38.5rem) {
+        .hero-role-brand {
+          display: none;
+        }
+      }
+
+      /* Two lines would make the title small, so it takes three:
+         "Tailored For Everyone" is the longest, at about 9.9em */
+      @container (max-width: 46rem) {
+        .hero-name {
+          font-size: clamp(
+            1.75rem,
+            (100cqi - var(--col-gap) - 18.75rem * var(--phone-scale)) / 10.2,
+            4.75rem
+          );
+        }
+
+        .hero-break--first {
+          display: inline;
+        }
+      }
     }
 
     .hero-buttons :global(.btn--primary) {
@@ -754,7 +553,7 @@ const siteCards = [
       border-color: hsl(from var(--foreground) h s l / 0.32);
     }
 
-    /* Scene: the phone, the stage on desktop, and the pause button */
+    /* Scene: the phone and its pause button, below desktop sizes */
     .hero-scene {
       grid-area: scene;
       margin-block-start: 1.75rem;
@@ -764,9 +563,7 @@ const siteCards = [
       gap: 1.25rem;
     }
 
-    .browser-window,
-    .scene-cursor,
-    .scene-selection {
+    .hero-lab {
       display: none;
     }
 
@@ -777,9 +574,10 @@ const siteCards = [
       min-block-size: 2.75rem;
       padding-inline: 1rem;
       border-radius: 999px;
-      border: 1px solid hsl(from var(--foreground) h s l / 0.16);
-      background: hsl(from var(--background) h s l / 0.7);
-      color: hsl(from var(--foreground) h s l / 0.8);
+      border: 1px solid hsl(from var(--foreground) h s l / 0.2);
+      /* Solid so the label stays legible over the glow behind it */
+      background: var(--card);
+      color: var(--foreground);
       font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
@@ -811,10 +609,6 @@ const siteCards = [
     .scene-toggle[data-state="paused"] :global(.scene-icon--play),
     .scene-toggle[data-state="finished"] :global(.scene-icon--replay) {
       display: block;
-    }
-
-    .no-transition {
-      transition: none !important;
     }
 
     /* Shared chat header text */
@@ -980,6 +774,7 @@ const siteCards = [
 
     .chat-user-2 {
       align-self: flex-end;
+      text-align: end;
       background-color: var(--accent-3-background);
       border-radius: 0.75rem;
       border-end-end-radius: 2px;
@@ -1014,498 +809,6 @@ const siteCards = [
       color: hsl(from var(--foreground) h s l / 0.6);
       font-size: 0.8125rem;
       user-select: none;
-    }
-
-    /*
-     * Browser window: a light client site, sized from the window's own width
-     * (cqi) so it keeps its proportions at any stage size
-     */
-    .browser-window {
-      --site-ink: light-dark(oklch(0.22 0.01 60), oklch(0.96 0 0));
-      --site-muted: light-dark(oklch(0.5 0.01 60), oklch(0.7 0 0));
-      --site-line: light-dark(oklch(0.9 0.005 80), oklch(0.27 0 0));
-      --site-surface: light-dark(oklch(1 0 0), oklch(0.17 0 0));
-      --site-chrome: light-dark(oklch(0.955 0.004 80), oklch(0.16 0 0));
-      --site-skeleton: light-dark(oklch(0.93 0.004 80), oklch(0.19 0 0));
-      --site-skeleton-shine: light-dark(oklch(0.97 0.003 80), oklch(0.24 0 0));
-      --site-inverse: light-dark(oklch(0.22 0 0), oklch(0.96 0 0));
-      --site-on-inverse: light-dark(oklch(1 0 0), oklch(0.15 0 0));
-      --site-brand: oklch(0.52 0.1 185);
-      --site-brand-soft: light-dark(oklch(0.93 0.05 185), oklch(0.3 0.06 185));
-      --sky-top: light-dark(oklch(0.84 0.07 235), oklch(0.3 0.07 275));
-      --sky-bottom: light-dark(oklch(0.94 0.05 65), oklch(0.5 0.11 35));
-      --hill-front: light-dark(oklch(0.62 0.1 175), oklch(0.42 0.08 175));
-      --hill-back: light-dark(oklch(0.48 0.09 185), oklch(0.32 0.07 185));
-
-      container-type: inline-size;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: 0.875rem;
-      background: light-dark(oklch(0.985 0.003 80), oklch(0.12 0 0));
-      color: var(--site-ink);
-      box-shadow:
-        0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1)),
-        0 40px 80px rgb(40 10 0 / 0.35);
-      user-select: none;
-    }
-
-    .browser-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 0.875rem;
-      flex-shrink: 0;
-      block-size: 2.625rem;
-      padding-inline: 0.875rem;
-      background: var(--site-chrome);
-      border-block-end: 1px solid var(--site-line);
-      color: var(--site-muted);
-    }
-
-    .browser-dots {
-      display: flex;
-      gap: 0.375rem;
-    }
-
-    .browser-dots i {
-      inline-size: 0.625rem;
-      block-size: 0.625rem;
-      border-radius: 50%;
-      background: var(--error);
-    }
-
-    .browser-dots i:nth-child(2) {
-      background: var(--warning);
-    }
-
-    .browser-dots i:nth-child(3) {
-      background: var(--success);
-    }
-
-    .browser-nav {
-      display: flex;
-      align-items: center;
-      gap: 0.375rem;
-      opacity: 0.7;
-    }
-
-    .browser-address {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.375rem;
-      flex: 1;
-      max-inline-size: 22rem;
-      block-size: 1.625rem;
-      margin-inline: auto;
-      border-radius: 999px;
-      background: var(--site-surface);
-      border: 1px solid var(--site-line);
-      font-size: 0.75rem;
-    }
-
-    .browser-publish {
-      min-inline-size: 5.75rem;
-      padding-block: 0.3rem;
-      padding-inline: 0.875rem;
-      border-radius: 999px;
-      background: var(--site-inverse);
-      color: var(--site-on-inverse);
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-align: center;
-      transition: background-color 0.3s ease;
-    }
-
-    .browser-publish[data-publish="publishing"] {
-      background: var(--site-muted);
-    }
-
-    .browser-publish[data-publish="published"] {
-      background: oklch(0.55 0.14 155);
-      color: oklch(1 0 0);
-    }
-
-    .site {
-      flex: 1;
-      min-block-size: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2.4cqi;
-      padding-block: 2.2cqi 3cqi;
-      padding-inline: 3.2cqi;
-      font-size: 1.6cqi;
-    }
-
-    .site p {
-      margin: 0;
-    }
-
-    /* Each section shows a loading placeholder until the cursor builds it */
-    .site-block {
-      position: relative;
-    }
-
-    .site-block::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      border-radius: 1cqi;
-      background: linear-gradient(
-        90deg,
-        var(--site-skeleton) 0%,
-        var(--site-skeleton-shine) 50%,
-        var(--site-skeleton) 100%
-      );
-      background-size: 200% 100%;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    .site-content {
-      transition:
-        opacity 0.5s ease,
-        scale 0.5s ease;
-    }
-
-    .browser-window.is-building .site-block:not(.is-built)::before {
-      opacity: 1;
-      animation: shimmer 3.2s ease-in-out infinite;
-    }
-
-    .browser-window.is-building .site-block:not(.is-built) .site-content {
-      opacity: 0;
-      scale: 0.97;
-    }
-
-    .site-nav .site-content {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2cqi;
-    }
-
-    .site-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.8cqi;
-      font-size: 1.8cqi;
-      font-weight: 700;
-    }
-
-    .site-logo i {
-      inline-size: 2.2cqi;
-      block-size: 2.2cqi;
-      border-radius: 50%;
-      background: linear-gradient(
-        135deg,
-        var(--site-brand),
-        oklch(0.7 0.12 160)
-      );
-    }
-
-    .site-links {
-      display: flex;
-      gap: 2.4cqi;
-      font-size: 1.5cqi;
-      color: var(--site-muted);
-    }
-
-    .site-cta,
-    .site-btn {
-      padding-block: 0.8cqi;
-      padding-inline: 1.8cqi;
-      border-radius: 999px;
-      background: var(--site-brand);
-      color: oklch(1 0 0);
-      font-size: 1.4cqi;
-      font-weight: 600;
-    }
-
-    .site-hero {
-      flex: 1;
-      min-block-size: 0;
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 3cqi;
-    }
-
-    .site-intro .site-content {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: start;
-      gap: 1.4cqi;
-      block-size: 100%;
-    }
-
-    .site-kicker {
-      font-size: 1.25cqi;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--site-brand);
-    }
-
-    .site .site-title {
-      font-size: 4.2cqi;
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      color: var(--site-ink);
-      text-wrap: balance;
-    }
-
-    .site .site-text {
-      font-size: 1.7cqi;
-      line-height: 1.45;
-      color: var(--site-muted);
-    }
-
-    .site-buttons {
-      display: flex;
-      gap: 1cqi;
-      margin-block-start: 0.6cqi;
-    }
-
-    .site-btn {
-      padding-block: 1.1cqi;
-      padding-inline: 2.2cqi;
-      font-size: 1.5cqi;
-    }
-
-    .site-btn--ghost {
-      background: none;
-      border: 1px solid var(--site-line);
-      color: var(--site-ink);
-    }
-
-    /* Simple illustration: sky, sun and two hills */
-    .site-art .site-content {
-      block-size: 100%;
-      border-radius: 1.6cqi;
-      background:
-        radial-gradient(
-          circle at 68% 34%,
-          oklch(0.9 0.14 85) 0 9%,
-          transparent 9.6%
-        ),
-        radial-gradient(
-          ellipse 95% 48% at 18% 108%,
-          var(--hill-front) 0 60%,
-          transparent 60.6%
-        ),
-        radial-gradient(
-          ellipse 85% 42% at 88% 112%,
-          var(--hill-back) 0 60%,
-          transparent 60.6%
-        ),
-        linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
-    }
-
-    .site-cards .site-content {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.6cqi;
-    }
-
-    .site-card {
-      display: flex;
-      align-items: center;
-      gap: 1.2cqi;
-      padding: 1.5cqi;
-      border-radius: 1.2cqi;
-      border: 1px solid var(--site-line);
-      background: var(--site-surface);
-      line-height: 1.3;
-    }
-
-    .site-card-icon {
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      inline-size: 3.6cqi;
-      block-size: 3.6cqi;
-      border-radius: 1cqi;
-      background: var(--site-brand-soft);
-      color: var(--site-brand);
-    }
-
-    .site-card-icon :global(svg) {
-      inline-size: 2cqi;
-      block-size: 2cqi;
-    }
-
-    .site-card strong {
-      display: block;
-      font-size: 1.5cqi;
-    }
-
-    .site-card small {
-      display: block;
-      font-size: 1.25cqi;
-      color: var(--site-muted);
-    }
-
-    .browser-toast {
-      position: absolute;
-      inset-block-end: 1.25rem;
-      inset-inline-start: 50%;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding-block: 0.625rem;
-      padding-inline: 0.875rem 1.125rem;
-      border-radius: 999px;
-      background: var(--site-inverse);
-      color: var(--site-on-inverse);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      white-space: nowrap;
-      box-shadow: 0 12px 30px rgb(0 0 0 / 0.3);
-      opacity: 0;
-      translate: -50% 1rem;
-      transition:
-        opacity 0.4s ease,
-        translate 0.4s ease;
-    }
-
-    .browser-window.show-toast .browser-toast {
-      opacity: 1;
-      translate: -50% 0;
-    }
-
-    .browser-toast-icon {
-      display: grid;
-      place-items: center;
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
-      border-radius: 50%;
-      background: oklch(0.6 0.15 155);
-      color: oklch(1 0 0);
-    }
-
-    /* Selection box with corner handles, as in a design tool */
-    .scene-selection {
-      position: absolute;
-      inset-block-start: 0;
-      inset-inline-start: 0;
-      z-index: 2;
-      border: 1.5px solid oklch(0.62 0.17 255);
-      border-radius: 0.375rem;
-      opacity: 0;
-      pointer-events: none;
-      transition:
-        translate 0.45s cubic-bezier(0.65, 0, 0.35, 1),
-        inline-size 0.45s cubic-bezier(0.65, 0, 0.35, 1),
-        block-size 0.45s cubic-bezier(0.65, 0, 0.35, 1),
-        opacity 0.25s ease;
-    }
-
-    .scene-selection.is-visible {
-      opacity: 1;
-    }
-
-    .scene-selection i {
-      position: absolute;
-      inline-size: 0.5rem;
-      block-size: 0.5rem;
-      border: 1.5px solid oklch(0.62 0.17 255);
-      background: oklch(1 0 0);
-    }
-
-    .scene-selection i:nth-child(1) {
-      inset-block-start: -0.3rem;
-      inset-inline-start: -0.3rem;
-    }
-
-    .scene-selection i:nth-child(2) {
-      inset-block-start: -0.3rem;
-      inset-inline-end: -0.3rem;
-    }
-
-    .scene-selection i:nth-child(3) {
-      inset-block-end: -0.3rem;
-      inset-inline-start: -0.3rem;
-    }
-
-    .scene-selection i:nth-child(4) {
-      inset-block-end: -0.3rem;
-      inset-inline-end: -0.3rem;
-    }
-
-    /* Pointer that builds the site */
-    .scene-cursor {
-      position: absolute;
-      inset-block-start: 0;
-      inset-inline-start: 0;
-      z-index: 5;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-      opacity: 0;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
-      transition:
-        translate 0.85s cubic-bezier(0.65, 0, 0.35, 1),
-        opacity 0.3s ease;
-    }
-
-    .scene-cursor svg {
-      inline-size: 100%;
-      block-size: 100%;
-      transition: scale 0.15s ease;
-      transform-origin: 15% 10%;
-    }
-
-    .scene-cursor.is-visible {
-      opacity: 1;
-    }
-
-    .scene-cursor.is-clicking svg {
-      animation: cursorPress 0.3s ease;
-    }
-
-    .scene-cursor::after {
-      content: "";
-      position: absolute;
-      inset-block-start: -0.5rem;
-      inset-inline-start: -0.4rem;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-      border-radius: 50%;
-      border: 2px solid oklch(1 0 0 / 0.9);
-      opacity: 0;
-    }
-
-    .scene-cursor.is-clicking::after {
-      animation: clickRing 0.5s ease-out;
-    }
-
-    @keyframes cursorPress {
-      50% {
-        scale: 0.85;
-      }
-    }
-
-    @keyframes clickRing {
-      from {
-        opacity: 1;
-        scale: 0.3;
-      }
-      to {
-        opacity: 0;
-        scale: 1.4;
-      }
-    }
-
-    @keyframes shimmer {
-      from {
-        background-position: 100% 0;
-      }
-      to {
-        background-position: -100% 0;
-      }
     }
 
     @keyframes gradientShift {
@@ -1566,9 +869,8 @@ const siteCards = [
     }
 
     /*
-     * Desktop: centred headline over a wide sunset stage. A browser window
-     * floats on it with the phone over its right edge, and the pause button
-     * sits just below.
+     * Desktop: centred headline over the live coding scene, which brings its
+     * own sunset stage, phone and pause button.
      */
     @media screen and (min-width: 1024px) {
       .hero {
@@ -1602,7 +904,7 @@ const siteCards = [
         grid-template-rows: none;
         justify-items: center;
         gap: 4.5rem;
-        padding-block: 8.5rem 7rem;
+        padding-block: 8.5rem 4rem;
       }
 
       .hero-content {
@@ -1617,108 +919,34 @@ const siteCards = [
 
       .hero-name {
         font-size: clamp(3.75rem, 5.2vw, 5rem);
+        animation:
+          gradientShift 20s ease-in-out infinite,
+          slideInUp 0.8s ease-out 0.3s both;
       }
 
       .hero-bio {
         margin-inline: auto;
-        max-inline-size: 54ch;
+        /* Three lines: it needs 62ch, with a little headroom */
+        max-inline-size: 66ch;
         text-wrap: balance;
       }
 
       .hero-buttons {
-        justify-content: center;
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        inline-size: min(100%, 40rem);
+        max-inline-size: none;
       }
 
       .hero-scene {
-        grid-area: auto;
-        position: relative;
+        display: none;
+      }
+
+      .hero-lab {
         display: block;
-        margin-block-start: 0;
         inline-size: min(100%, 72rem);
-        aspect-ratio: 16 / 9;
-        border-radius: 1.75rem;
-        background:
-          radial-gradient(
-            ellipse 55% 65% at 88% 12%,
-            oklch(0.78 0.16 65 / 0.9),
-            transparent 65%
-          ),
-          radial-gradient(
-            ellipse 65% 75% at 8% 95%,
-            oklch(0.36 0.14 345 / 0.95),
-            transparent 70%
-          ),
-          linear-gradient(
-            135deg,
-            oklch(0.64 0.19 42),
-            oklch(0.52 0.2 28) 45%,
-            oklch(0.32 0.12 330)
-          );
-        box-shadow:
-          inset 0 0 0 1px oklch(1 0 0 / 0.14),
-          0 50px 120px -30px hsl(from var(--primary) h s l / 0.45);
         animation: fadeInUp 1s ease-out 1s both;
-      }
-
-      /* Soft dot texture over the gradient */
-      .hero-scene::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background-image: radial-gradient(
-          oklch(1 0 0 / 0.16) 1px,
-          transparent 1.4px
-        );
-        background-size: 1.25rem 1.25rem;
-        -webkit-mask-image: radial-gradient(
-          ellipse 80% 70% at 50% 40%,
-          black,
-          transparent 80%
-        );
-        mask-image: radial-gradient(
-          ellipse 80% 70% at 50% 40%,
-          black,
-          transparent 80%
-        );
-        pointer-events: none;
-      }
-
-      .browser-window {
-        display: flex;
-        position: absolute;
-        inset-block-start: 7%;
-        inset-inline-start: 5%;
-        inline-size: 72%;
-        block-size: 86%;
-      }
-
-      .scene-cursor,
-      .scene-selection {
-        display: block;
-      }
-
-      /* Breaks out below the stage, clear of the site's nav */
-      .phone-container {
-        position: absolute;
-        inset-inline-end: 4%;
-        inset-block-end: -10%;
-      }
-
-      .scene-toggle {
-        position: absolute;
-        inset-block-start: calc(100% + 1rem);
-        inset-inline-start: 0;
-      }
-    }
-
-    @media screen and (min-width: 1024px) and (max-width: 1279px) {
-      .hero-container {
-        --phone-scale: 0.7;
-      }
-
-      .phone-container {
-        inset-block-end: -13%;
       }
     }
 
@@ -1731,7 +959,7 @@ const siteCards = [
     @media screen and (max-width: 720px) {
       .hero-container {
         --phone-scale: 0.7;
-        column-gap: 1.5rem;
+        --col-gap: 1.5rem;
       }
     }
 
@@ -1787,9 +1015,8 @@ const siteCards = [
       }
 
       .hero-name {
-        margin-block-start: 1rem;
+        margin-block-start: calc(1rem - 0.4ch);
         font-size: clamp(2.25rem, 7.2vw, 3rem);
-        line-height: 1.04;
         letter-spacing: -0.02em;
         text-wrap: wrap;
       }
@@ -1797,7 +1024,6 @@ const siteCards = [
       .hero-bio {
         margin-block-start: 1rem;
         font-size: 1rem;
-        line-height: 1.5;
       }
 
       /* Side by side, stacking only on very narrow screens */
@@ -1825,10 +1051,12 @@ const siteCards = [
         text-align: center;
       }
 
-      /* The eyebrow shrinks a little on narrow phones to stay on one line */
       .hero-role {
-        font-size: clamp(0.6875rem, 3.4vw, 0.78rem);
         white-space: nowrap;
+      }
+
+      .hero-role-brand {
+        display: none;
       }
 
       .hero-bio {

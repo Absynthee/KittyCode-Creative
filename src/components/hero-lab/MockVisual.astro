@@ -1,0 +1,480 @@
+---
+/*
+ * Illustrations for the mock client site's hero. Drawn as SVG so they scale
+ * with the site, with small looping touches (a wave, floating stickers).
+ */
+export type VisualKind = "mascot" | "photos" | "shop";
+
+interface Props {
+  kind?: VisualKind;
+}
+
+const { kind = "mascot" } = Astro.props;
+
+// Several mock sites share a page, so clip paths need their own ids
+const uid = Math.random().toString(36).slice(2, 8);
+
+const star =
+  "M0,-14 L4.1,-4.6 L13.3,-4.3 L6.6,2.1 L8.2,11.3 L0,6.5 L-8.2,11.3 L-6.6,2.1 L-13.3,-4.3 L-4.1,-4.6Z";
+const heart =
+  "M0,10 C-14,0 -14,-12 -6,-12 C-2,-12 0,-9 0,-7 C0,-9 2,-12 6,-12 C14,-12 14,0 0,10Z";
+const sparkle =
+  "M0,-14 C2,-4 4,-2 14,0 C4,2 2,4 0,14 C-2,4 -4,2 -14,0 C-4,-2 -2,-4 0,-14Z";
+---
+
+<div class:list={["mock-visual", `mock-visual--${kind}`]}>
+  {
+    kind === "mascot" && (
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <clipPath id={`frame-${uid}`}>
+            <rect
+              x="78"
+              y="66"
+              width="244"
+              height="268"
+              rx="14"
+              transform="rotate(-5 200 200)"
+            />
+          </clipPath>
+        </defs>
+
+        <g transform="rotate(-5 200 200)">
+          <rect x="64" y="52" width="272" height="296" rx="22" class="mv-brand" />
+          <rect x="78" y="66" width="244" height="268" rx="14" class="mv-soft" />
+        </g>
+
+        <g clip-path={`url(#frame-${uid})`}>
+          <circle cx="110" cy="110" r="70" class="mv-glow" />
+          <circle cx="320" cy="170" r="45" class="mv-glow" />
+
+          <path d="M200 192 C200 175 198 162 200 148" class="mv-stem" />
+          <path d="M200 150 C180 122 150 128 146 142 C160 156 184 158 200 150Z" class="mv-leaf" />
+          <path d="M200 150 C220 116 254 120 258 136 C244 154 218 158 200 150Z" class="mv-leaf" />
+
+          <circle cx="200" cy="305" r="118" class="mv-body" />
+          <ellipse cx="166" cy="258" rx="11" ry="14" class="mv-ink" />
+          <ellipse cx="234" cy="258" rx="11" ry="14" class="mv-ink" />
+          <circle cx="170" cy="253" r="4" class="mv-white" />
+          <circle cx="238" cy="253" r="4" class="mv-white" />
+          <ellipse cx="143" cy="284" rx="17" ry="9" class="mv-blush" />
+          <ellipse cx="257" cy="284" rx="17" ry="9" class="mv-blush" />
+          <path d="M184 284 Q200 302 216 284" class="mv-smile" />
+          <g class="mv-arm">
+            <ellipse cx="312" cy="226" rx="19" ry="34" transform="rotate(28 312 226)" class="mv-body-dark" />
+          </g>
+        </g>
+
+        <g transform="translate(76 70)">
+          <g class="mv-float">
+            <circle r="27" class="mv-sticker" />
+            <path d={star} class="mv-star" />
+          </g>
+        </g>
+        <g transform="translate(338 112)">
+          <g class="mv-float mv-float--late">
+            <circle r="25" class="mv-sticker" />
+            <path d={heart} class="mv-heart" />
+          </g>
+        </g>
+        <g transform="translate(70 318)">
+          <g class="mv-float mv-float--later">
+            <circle r="24" class="mv-sticker" />
+            <path d={sparkle} class="mv-sparkle" />
+          </g>
+        </g>
+        <g transform="translate(316 330)">
+          <g class="mv-float mv-float--late">
+            <path
+              d="M-38,-22 H38 A12 12 0 0 1 50 -10 V10 A12 12 0 0 1 38 22 H-6 L-20 36 L-18 22 H-38 A12 12 0 0 1 -50 10 V-10 A12 12 0 0 1 -38 -22Z"
+              class="mv-sticker"
+            />
+            <text x="0" y="8" text-anchor="middle" class="mv-bubble-text">
+              Hi!
+            </text>
+          </g>
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    kind === "photos" && (
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="200" cy="210" r="150" class="mv-soft" />
+
+        <g transform="translate(128 150) rotate(-10)">
+          <rect x="-78" y="-92" width="156" height="184" rx="6" class="mv-paper" />
+          <rect x="-66" y="-80" width="132" height="132" class="mv-sky" />
+          <rect x="-50" y="-44" width="100" height="96" class="mv-wall" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <rect
+              x={-50 + i * 20}
+              y="-52"
+              width="20"
+              height="20"
+              class={i % 2 ? "mv-white" : "mv-brand"}
+            />
+          ))}
+          <rect x="-40" y="-14" width="40" height="34" rx="3" class="mv-glass" />
+          <rect x="10" y="-14" width="28" height="66" rx="3" class="mv-door" />
+          <rect x="-40" y="64" width="80" height="8" rx="4" class="mv-caption" />
+        </g>
+
+        <g transform="translate(276 140) rotate(9)">
+          <rect x="-78" y="-92" width="156" height="184" rx="6" class="mv-paper" />
+          <rect x="-66" y="-80" width="132" height="132" class="mv-soft-strong" />
+          <path d="M-24 52 L-30 8 H30 L24 52Z" class="mv-pot" />
+          <rect x="-34" y="0" width="68" height="12" rx="4" class="mv-pot-rim" />
+          <ellipse cx="-22" cy="-24" rx="14" ry="30" transform="rotate(-30 -22 -24)" class="mv-leaf" />
+          <ellipse cx="22" cy="-24" rx="14" ry="30" transform="rotate(30 22 -24)" class="mv-leaf" />
+          <ellipse cx="0" cy="-40" rx="14" ry="34" class="mv-leaf-light" />
+          <rect x="-40" y="64" width="64" height="8" rx="4" class="mv-caption" />
+        </g>
+
+        <g transform="translate(206 262) rotate(-3)">
+          <rect x="-82" y="-96" width="164" height="192" rx="6" class="mv-paper" />
+          <rect x="-70" y="-84" width="140" height="140" class="mv-warm" />
+          <rect x="-70" y="22" width="140" height="34" class="mv-table" />
+          <ellipse cx="0" cy="34" rx="48" ry="10" class="mv-white" />
+          <path d="M-32 -12 H32 L26 30 Q24 38 16 38 H-16 Q-24 38 -26 30Z" class="mv-cup" />
+          <path d="M30 -2 Q48 -2 46 12 Q44 24 28 22" class="mv-handle" />
+          <path d="M-12 -22 Q-20 -36 -12 -48 M4 -24 Q-4 -40 6 -54 M18 -22 Q10 -34 18 -44" class="mv-steam" />
+          <rect x="-46" y="68" width="92" height="8" rx="4" class="mv-caption" />
+        </g>
+
+        <rect x="98" y="54" width="50" height="16" rx="2" transform="rotate(-18 123 62)" class="mv-tape" />
+        <rect x="262" y="46" width="50" height="16" rx="2" transform="rotate(14 287 54)" class="mv-tape" />
+        <rect x="182" y="158" width="50" height="16" rx="2" transform="rotate(-4 207 166)" class="mv-tape" />
+
+        <g transform="translate(330 270)">
+          <g class="mv-float">
+            <circle r="26" class="mv-sticker" />
+            <path d={heart} class="mv-heart" />
+          </g>
+        </g>
+        <g transform="translate(64 300)">
+          <g class="mv-float mv-float--late">
+            <circle r="24" class="mv-sticker" />
+            <path d={star} class="mv-star" />
+          </g>
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    kind === "shop" && (
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="200" cy="215" r="168" class="mv-soft" />
+        <ellipse cx="200" cy="356" rx="150" ry="12" class="mv-shadow" />
+
+        <rect x="84" y="128" width="232" height="226" rx="8" class="mv-wall" />
+
+        <rect x="118" y="82" width="164" height="38" rx="10" class="mv-brand" />
+        <text x="200" y="107" text-anchor="middle" class="mv-sign-text">
+          Your Business
+        </text>
+
+        {Array.from({ length: 8 }, (_, i) => (
+          <g class={i % 2 ? "mv-white" : "mv-brand"}>
+            <rect x={76 + i * 31} y="128" width="31" height="34" />
+            <circle cx={91.5 + i * 31} cy="162" r="15.5" />
+          </g>
+        ))}
+
+        <rect x="104" y="196" width="120" height="104" rx="6" class="mv-glass" />
+        <rect x="104" y="252" width="120" height="6" class="mv-shelf" />
+        <circle cx="126" cy="240" r="11" class="mv-warm-strong" />
+        <circle cx="152" cy="238" r="13" class="mv-brand" />
+        <circle cx="180" cy="241" r="10" class="mv-heart" />
+        <rect x="196" y="226" width="16" height="26" rx="4" class="mv-star" />
+        <path d="M116 286 L150 204 M140 290 L170 220" class="mv-reflection" />
+
+        <rect x="242" y="196" width="58" height="158" rx="6" class="mv-door" />
+        <circle cx="290" cy="280" r="4" class="mv-white" />
+        <path d="M258 216 L271 206 L284 216" class="mv-string" />
+        <g class="mv-swing">
+          <rect x="248" y="216" width="46" height="20" rx="4" class="mv-white" />
+          <text x="271" y="230.5" text-anchor="middle" class="mv-open-text">
+            OPEN
+          </text>
+        </g>
+
+        <path d="M50 354 L56 316 H92 L98 354Z" class="mv-pot" />
+        <ellipse cx="62" cy="300" rx="12" ry="26" transform="rotate(-25 62 300)" class="mv-leaf" />
+        <ellipse cx="88" cy="298" rx="12" ry="26" transform="rotate(25 88 298)" class="mv-leaf" />
+        <ellipse cx="75" cy="288" rx="12" ry="30" class="mv-leaf-light" />
+
+        <path d="M302 354 L308 322 H340 L346 354Z" class="mv-pot" />
+        <circle cx="324" cy="306" r="22" class="mv-leaf" />
+        <circle cx="314" cy="300" r="5" class="mv-heart" />
+        <circle cx="334" cy="310" r="5" class="mv-star" />
+
+        <g transform="translate(330 70)">
+          <g class="mv-float">
+            <circle r="26" class="mv-sticker" />
+            <path d={sparkle} class="mv-sparkle" />
+          </g>
+        </g>
+        <g transform="translate(62 96)">
+          <g class="mv-float mv-float--late">
+            <circle r="24" class="mv-sticker" />
+            <path d={heart} class="mv-heart" />
+          </g>
+        </g>
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .mock-visual {
+    display: grid;
+    align-self: stretch;
+    min-block-size: 0;
+  }
+
+  .mock-visual svg {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .mv-brand {
+    fill: var(--site-brand);
+  }
+
+  .mv-soft {
+    fill: var(--site-brand-soft);
+  }
+
+  .mv-soft-strong {
+    fill: light-dark(oklch(0.88 0.07 185), oklch(0.36 0.07 185));
+  }
+
+  .mv-glow {
+    fill: oklch(1 0 0 / 0.3);
+  }
+
+  .mv-white {
+    fill: oklch(1 0 0);
+  }
+
+  .mv-ink {
+    fill: oklch(0.25 0.02 260);
+  }
+
+  .mv-body {
+    fill: oklch(0.82 0.12 150);
+  }
+
+  .mv-body-dark {
+    fill: oklch(0.74 0.13 150);
+  }
+
+  .mv-blush {
+    fill: oklch(0.74 0.13 15);
+    opacity: 0.55;
+  }
+
+  .mv-smile,
+  .mv-stem {
+    fill: none;
+    stroke: oklch(0.25 0.02 260);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .mv-stem {
+    stroke: oklch(0.55 0.13 150);
+    stroke-width: 6;
+  }
+
+  .mv-leaf {
+    fill: oklch(0.6 0.14 150);
+  }
+
+  .mv-leaf-light {
+    fill: oklch(0.72 0.15 145);
+  }
+
+  .mv-sticker {
+    fill: oklch(1 0 0);
+    stroke: oklch(0 0 0 / 0.08);
+    stroke-width: 2;
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.18));
+  }
+
+  .mv-star {
+    fill: oklch(0.82 0.16 85);
+  }
+
+  .mv-heart {
+    fill: oklch(0.66 0.2 15);
+  }
+
+  .mv-sparkle {
+    fill: var(--site-brand);
+  }
+
+  .mv-bubble-text,
+  .mv-sign-text,
+  .mv-open-text {
+    font-family: inherit;
+    font-weight: 800;
+  }
+
+  .mv-bubble-text {
+    fill: oklch(0.25 0.02 260);
+    font-size: 24px;
+  }
+
+  .mv-sign-text {
+    fill: oklch(1 0 0);
+    font-size: 17px;
+  }
+
+  .mv-open-text {
+    fill: var(--site-brand);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .mv-paper {
+    fill: oklch(0.99 0 0);
+    filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.22));
+  }
+
+  .mv-caption {
+    fill: oklch(0.88 0 0);
+  }
+
+  .mv-tape {
+    fill: oklch(0.95 0.05 90 / 0.75);
+  }
+
+  .mv-sky {
+    fill: oklch(0.86 0.06 230);
+  }
+
+  .mv-wall {
+    fill: light-dark(oklch(0.96 0.02 80), oklch(0.9 0.03 80));
+  }
+
+  .mv-glass {
+    fill: oklch(0.82 0.06 220);
+  }
+
+  .mv-door {
+    fill: oklch(0.42 0.08 185);
+  }
+
+  .mv-warm {
+    fill: oklch(0.86 0.08 60);
+  }
+
+  .mv-warm-strong {
+    fill: oklch(0.78 0.14 60);
+  }
+
+  .mv-table {
+    fill: oklch(0.62 0.08 55);
+  }
+
+  .mv-cup {
+    fill: oklch(0.99 0 0);
+  }
+
+  .mv-handle {
+    fill: none;
+    stroke: oklch(0.99 0 0);
+    stroke-width: 7;
+  }
+
+  .mv-steam {
+    fill: none;
+    stroke: oklch(1 0 0 / 0.85);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .mv-pot {
+    fill: oklch(0.64 0.13 45);
+  }
+
+  .mv-pot-rim {
+    fill: oklch(0.56 0.12 45);
+  }
+
+  .mv-shelf {
+    fill: oklch(0.62 0.08 55);
+  }
+
+  .mv-reflection {
+    stroke: oklch(1 0 0 / 0.45);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .mv-string {
+    fill: none;
+    stroke: oklch(0.85 0 0);
+    stroke-width: 2;
+  }
+
+  .mv-shadow {
+    fill: oklch(0 0 0 / 0.12);
+  }
+
+  .mv-float {
+    animation: mvFloat 3.2s ease-in-out infinite alternate;
+  }
+
+  .mv-float--late {
+    animation-delay: -1.1s;
+  }
+
+  .mv-float--later {
+    animation-delay: -2.2s;
+  }
+
+  .mv-arm {
+    transform-box: view-box;
+    transform-origin: 296px 256px;
+    animation: mvWave 1.4s ease-in-out infinite alternate;
+  }
+
+  .mv-swing {
+    transform-box: view-box;
+    transform-origin: 271px 206px;
+    animation: mvSwing 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes mvFloat {
+    from {
+      translate: 0 -4px;
+    }
+    to {
+      translate: 0 5px;
+    }
+  }
+
+  @keyframes mvWave {
+    from {
+      rotate: -12deg;
+    }
+    to {
+      rotate: 14deg;
+    }
+  }
+
+  @keyframes mvSwing {
+    from {
+      rotate: -5deg;
+    }
+    to {
+      rotate: 5deg;
+    }
+  }
+</style>
