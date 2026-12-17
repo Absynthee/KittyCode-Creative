@@ -191,7 +191,6 @@ const {
     container: pricing / inline-size;
   }
 
-  /* Segmented Monthly / One-off control */
   .billing-toggle {
     display: flex;
     gap: 0.25rem;
@@ -396,7 +395,6 @@ const {
     border-color: hsl(from var(--white) h s l / 0.2);
   }
 
-  /* Shared perks, listed once under the cards */
   .plan-included {
     inline-size: 100%;
     margin-block-start: -1rem;
@@ -452,7 +450,6 @@ const {
     }
   }
 
-  /* Too narrow for three cards side by side: stack them */
   @container pricing (width < 60rem) {
     .plans {
       grid-template-columns: minmax(0, 1fr);

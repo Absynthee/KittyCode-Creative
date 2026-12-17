@@ -19,7 +19,6 @@ const { eyebrow, title, lead, primaryCTA, secondaryCTA } = Astro.props;
 ---
 
 <script>
-  // The Hero loads <sparkly-text> on the home page; interior pages need it here.
   document.addEventListener("astro:page-load", () => {
     import("@/lib/sparkly-text.js");
   });
@@ -154,7 +153,6 @@ const { eyebrow, title, lead, primaryCTA, secondaryCTA } = Astro.props;
       font-size: var(--step-0);
     }
 
-    /* Both CTAs share a single full-width row rather than stacking */
     .page-hero-actions {
       flex-wrap: nowrap;
       align-items: stretch;

@@ -6,7 +6,6 @@ import Textarea from "@/components/ui/Textarea.astro";
 import { abs } from "@/lib/schema";
 
 interface Props {
-  /** Web3Forms access key */
   accessKey?: string;
   variant?:
     | "default"
@@ -44,7 +43,6 @@ const {
       value="New enquiry from kittycodecreative.com"
     />
     <input type="hidden" name="from_name" value="KittyCode Creative Website" />
-    {/* No-JS fallback: Web3Forms redirects here after a native POST */}
     <input type="hidden" name="redirect" value={abs("/thank-you")} />
 
     <div class="contact-fields">
@@ -99,7 +97,6 @@ const {
       </fieldset>
     </div>
 
-    {/* Honeypot field for spam bots */}
     <input
       type="checkbox"
       name="botcheck"
@@ -261,8 +258,6 @@ const {
 
         try {
           const formData = new FormData(form);
-          // The redirect field is only for the no-JS fallback; with fetch we
-          // stay on the page and show the inline status instead.
           formData.delete("redirect");
 
           const response = await fetch(form.action, {
@@ -432,7 +427,6 @@ const {
     box-shadow: 0 4px 20px hsl(from var(--primary) h s l / 0.1);
   }
 
-  /* Bare: no card of its own, a single full-width send button */
   .contact-form--bare {
     max-inline-size: none;
     padding-inline: 0;

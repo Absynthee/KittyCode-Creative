@@ -83,8 +83,6 @@ const imageUrl = new URL(image, Astro.url.origin).href;
   <meta name="twitter:image" content={imageUrl} />
   <meta name="twitter:image:alt" content={`${siteName}: ${title}`} />
 
-  <!-- Opaque on purpose: the mark is a black cat, so a transparent icon sinks
-       into dark tab bars. public/favicon.png stays transparent for nav/hero/OG. -->
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -95,11 +93,6 @@ const imageUrl = new URL(image, Astro.url.origin).href;
   <meta name="theme-color" content="#d94713" />
   <meta name="msapplication-TileColor" content="#000" />
 
-  <!-- Fonts are self-hosted via @fontsource-variable/inter, imported in
-       Layout.astro. -->
-
-  <!-- Prevents theme flash. Re-runs on astro:after-swap because the incoming
-       page's <html> has no `dark` class until this reapplies it. -->
   <script is:inline>
     (function () {
       function applyTheme() {
@@ -120,10 +113,6 @@ const imageUrl = new URL(image, Astro.url.origin).href;
     name="facebook-domain-verification"
     content="u5px9xlv79fcbyx51ynvlt64qrsjj2"
   />
-  <!-- Umami is proxied through /kc/ (rewrite in public/_redirects, beacon via
-       netlify/edge-functions/umami-send.ts). data-host-url is required, and
-       relative on purpose so previews report to their own origin. Only resolves
-       on Netlify, so analytics is inert in `astro dev`. -->
   <script
     defer
     src="/kc/script.js"

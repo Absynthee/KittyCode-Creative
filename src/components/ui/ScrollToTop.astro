@@ -3,9 +3,6 @@ import { ChevronUp } from "@lucide/astro";
 ---
 
 <script>
-  // Registered once with a stable handler that looks the button up each time.
-  // View transitions swap in a fresh button, so binding per navigation would
-  // stack duplicate listeners.
   const handleScroll = () => {
     const button = document.querySelector(".scroll-to-top");
     button?.classList.toggle("visible", window.scrollY > 300);
@@ -24,16 +21,6 @@ import { ChevronUp } from "@lucide/astro";
 </script>
 
 <button class="scroll-to-top" aria-label="Scroll to top">
-  <!-- <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-  >
-    <path d="m18 15-6-6-6 6"></path>
-  </svg> -->
 
   <ChevronUp />
 </button>

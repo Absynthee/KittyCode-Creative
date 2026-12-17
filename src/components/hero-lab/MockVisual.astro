@@ -1,8 +1,4 @@
 ---
-/*
- * Illustrations for the mock client site's hero. Drawn as SVG so they scale
- * with the site, with small looping touches (a wave, floating stickers).
- */
 export type VisualKind = "mascot" | "photos" | "shop";
 
 interface Props {
@@ -11,7 +7,6 @@ interface Props {
 
 const { kind = "mascot" } = Astro.props;
 
-// Several mock sites share a page, so clip paths need their own ids
 const uid = Math.random().toString(36).slice(2, 8);
 
 const star =

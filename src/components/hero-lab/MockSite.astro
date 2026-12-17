@@ -1,18 +1,9 @@
 ---
-/*
- * A small client website used inside the hero animation mock-ups.
- * Every size is in cqi of the site itself, so it keeps its proportions in
- * any window. "medium" scales the type up for a narrower preview pane and
- * adds a reviews strip. Each section carries data-part so the scene can
- * reveal it on cue.
- */
 import { Accessibility, Search, Star, Zap } from "@lucide/astro";
 import MockVisual, { type VisualKind } from "./MockVisual.astro";
 
 interface Props {
   layout?: "wide" | "medium";
-  /* Several kinds render them all, with all but the first hidden, so the
-     scene can keep one per visit */
   visual?: VisualKind | VisualKind[];
 }
 
@@ -191,7 +182,7 @@ const cards = [
     line-height: 1.05;
     letter-spacing: -0.03em;
     color: var(--site-ink);
-    /* Always two lines, broken after "website," */
+
     white-space: nowrap;
   }
 
@@ -314,10 +305,6 @@ const cards = [
     color: var(--site-muted);
   }
 
-  /*
-   * Medium: the same site, scaled up for a preview pane about half the width
-   * of a desktop window
-   */
   .mock-site--medium .mock-inner {
     gap: 3.4cqi;
     padding-block: 3.2cqi 4cqi;
@@ -346,7 +333,6 @@ const cards = [
     font-size: 2cqi;
   }
 
-  /* The illustration gets the larger share and bleeds into the padding */
   .mock-site--medium .mock-hero {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: 2cqi;

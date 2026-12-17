@@ -112,8 +112,6 @@ const { currentPath } = Astro.props;
     let menuOpen = false;
     let lastScrollY = 0;
 
-    // `inert` keeps the off-canvas drawer's links out of the tab order and
-    // accessibility tree while it is invisible.
     const syncInert = () => {
       content.inert = mobileQuery.matches && !menuOpen;
     };
@@ -127,8 +125,6 @@ const { currentPath } = Astro.props;
       syncInert();
     };
 
-    // Theme: the initial class is applied pre-paint by the inline script in
-    // Head.astro; here we only keep the toggles in sync and handle changes.
     const syncToggles = () => {
       const dark = document.documentElement.classList.contains("dark");
       themeToggles.forEach((input) => {
@@ -182,7 +178,6 @@ const { currentPath } = Astro.props;
       if (e.key === "Escape") setMenu(false);
     });
 
-    // Swipe left on the open drawer closes it
     let touchStartX = 0;
     content.addEventListener(
       "touchstart",
@@ -205,8 +200,6 @@ const { currentPath } = Astro.props;
       a.addEventListener("click", () => setMenu(false));
     });
 
-    // The nav persists across view transitions, so re-sync the active link
-    // and close the menu after every client-side navigation.
     const syncActive = () => {
       const path = window.location.pathname;
       nav.querySelectorAll<HTMLAnchorElement>("a.nav-link").forEach((a) => {

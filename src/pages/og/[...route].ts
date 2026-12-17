@@ -2,10 +2,7 @@ import { OGImageRoute } from "astro-og-canvas";
 import type { OGImageOptions } from "astro-og-canvas";
 import { ogPages } from "@/lib/og";
 
-// Renders one branded OG image per entry in `ogPages` at build time, served as
-// a static PNG at /og/<key>.png (1200x630). Add pages in src/lib/og.ts.
 export const { getStaticPaths, GET } = await OGImageRoute({
-  // The route param ("route") is inferred from the [...route].ts filename.
   pages: ogPages,
   getImageOptions: (_path, page): OGImageOptions => ({
     title: page.title,
@@ -14,8 +11,6 @@ export const { getStaticPaths, GET } = await OGImageRoute({
       path: "./public/favicon.png",
       size: [110],
     },
-    // Matches public/og-image.png: dark card with a warm ember glow in the
-    // top-left corner (pre-rendered) and a bold orange headline.
     bgImage: { path: "./src/assets/og/bg.png", fit: "cover" },
     padding: 70,
     font: {

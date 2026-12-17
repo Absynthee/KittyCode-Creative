@@ -1,9 +1,3 @@
-// Regenerates src/assets/og/bg.png, the shared background for the generated OG
-// cards. Mirrors public/og-image.png without the phone mockup. Tweak the glow
-// values below and rerun:
-//
-//   node scripts/generate-og-bg.mjs
-//
 import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
@@ -24,7 +18,6 @@ const fill = (shader) => {
   p.delete();
 };
 
-// Base: subtle vertical warm-to-black so the card has depth top-to-bottom.
 fill(
   CanvasKit.Shader.MakeLinearGradient(
     [0, 0],
@@ -35,8 +28,6 @@ fill(
   ),
 );
 
-// Main ember glow radiating from the top-left corner. Kept tight and dim so the
-// text area stays near-black and the orange title reads clearly over it.
 fill(
   CanvasKit.Shader.MakeRadialGradient(
     [70, -30],
@@ -47,7 +38,6 @@ fill(
   ),
 );
 
-// Hotter core near the very corner for a touch more intensity.
 fill(
   CanvasKit.Shader.MakeRadialGradient(
     [40, -60],
@@ -58,12 +48,9 @@ fill(
   ),
 );
 
-// Text baked in here rather than per-card: wordmark up top, domain bottom-left.
 const fontData = new Uint8Array(fs.readFileSync("src/assets/og/Inter-Bold.ttf"));
 const typeface = CanvasKit.Typeface.MakeFreeTypeFaceFromData(fontData.buffer);
 
-// Vertically centred against the 110px logo astro-og-canvas draws at (70, 70).
-// See src/pages/og/[...route].ts.
 const nameFont = new CanvasKit.Font(typeface, 40);
 nameFont.setSubpixel(true);
 const namePaint = new CanvasKit.Paint();
@@ -71,7 +58,6 @@ namePaint.setColor(CanvasKit.Color(255, 255, 255, 1));
 namePaint.setAntiAlias(true);
 canvas.drawText("KittyCode Creative", 198, 139, namePaint, nameFont);
 
-// Mirrors the URL treatment in og-image.png.
 const urlFont = new CanvasKit.Font(typeface, 36);
 urlFont.setSubpixel(true);
 const urlPaint = new CanvasKit.Paint();

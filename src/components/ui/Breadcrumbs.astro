@@ -1,6 +1,4 @@
 ---
-// The last item is treated as the current page. Pair with the `breadcrumbs()`
-// schema helper so the visible trail and the JSON-LD always match.
 interface Crumb {
   name: string;
   href?: string;
@@ -67,8 +65,7 @@ const { items, class: className } = Astro.props;
     color: hsl(from var(--foreground) h s l / 0.6);
     text-decoration: none;
     transition: color 0.2s ease;
-    /* Override the global `main a { margin-block-end }` so links align with the
-       current-page text in the flex row. */
+
     margin-block-end: 0;
   }
 
