@@ -1,14 +1,15 @@
 ---
 import Button from "@/components/ui/Button.astro";
 import { Check } from "@lucide/astro";
+import { discounted, formatPrice, offer, offerActive } from "@/lib/offer";
 
 interface Plan {
   name: string;
   tagline: string;
-  monthly: string;
-  oneOff: string;
+  monthly: number;
+  oneOff: number;
   features: string[];
-  designFee: string;
+  designFee: number;
   recommended?: boolean;
 }
 
@@ -23,33 +24,33 @@ const {
     {
       name: "Basic",
       tagline: "Perfect for individuals and startups",
-      monthly: "£60",
-      oneOff: "£1,300",
+      monthly: 60,
+      oneOff: 1300,
       features: [
         "Up to 3 pages, like home and about",
         "Handles 10,000 visitors a month",
         "We make your changes for you",
       ],
-      designFee: "£350",
+      designFee: 350,
     },
     {
       name: "Standard",
       tagline: "Best for small businesses",
-      monthly: "£180",
-      oneOff: "£3,400",
+      monthly: 180,
+      oneOff: 3400,
       features: [
         "4 to 10 pages, room to grow",
         "Handles 100,000 visitors a month",
         "Unlimited changes, any time",
       ],
-      designFee: "£500",
+      designFee: 500,
       recommended: true,
     },
     {
       name: "Complete",
       tagline: "Perfect for larger businesses",
-      monthly: "£320",
-      oneOff: "£5,800",
+      monthly: 320,
+      oneOff: 5800,
       features: [
         "As many pages as you need",
         "Handles 1,000,000 visitors a month",
@@ -57,7 +58,7 @@ const {
         "Edit your own blog and content",
         "Faster hosting, security and SSL",
       ],
-      designFee: "£800",
+      designFee: 800,
     },
   ],
   included = [
@@ -72,7 +73,11 @@ const {
 } = Astro.props;
 ---
 
-<div class="pricing" data-billing="monthly">
+<div
+  class="pricing"
+  data-billing="monthly"
+  data-offer={offerActive() ? "on" : "off"}
+>
   <div class="billing-toggle" role="group" aria-label="Billing period">
     <button
       type="button"
@@ -103,13 +108,21 @@ const {
           <h3 class="plan-name">{plan.name}</h3>
           <p class="plan-price">
             <span class="price-monthly">
-              {plan.monthly}
+              {formatPrice(plan.monthly)}
               <span class="price-period">
                 /mo<span class="price-period-rest">nth</span>
               </span>
             </span>
             <span class="price-oneoff">
-              {plan.oneOff}
+              <span class="regular-only">{formatPrice(plan.oneOff)}</span>
+              <span class="offer-only">
+                <s class="price-was">
+                  <span class="sr-only">Usually </span>
+                  {formatPrice(plan.oneOff)}
+                </s>{" "}
+                <span class="sr-only">now </span>
+                {formatPrice(discounted(plan.oneOff))}
+              </span>
               <span class="price-period"> one-off</span>
             </span>
           </p>
@@ -127,10 +140,36 @@ const {
 
         <p class="plan-terms">
           <span class="term-monthly">
-            12 month contract · <strong>{plan.designFee}</strong> design fee
+            12 month contract ·{" "}
+            <span class="regular-only">
+              <strong>{formatPrice(plan.designFee)}</strong> design fee
+            </span>
+            <span class="offer-only">
+              <s>
+                <span class="sr-only">usually </span>
+                {formatPrice(plan.designFee)}
+              </s>{" "}
+              <strong>
+                <span class="sr-only">now </span>
+                {formatPrice(discounted(plan.designFee))}
+              </strong>{" "}
+              design fee
+            </span>
+            <span class="offer-only plan-saving">
+              Save {formatPrice(plan.designFee - discounted(plan.designFee))} on
+              the design fee
+            </span>
           </span>
           <span class="term-oneoff">
-            50% deposit · <strong>{plan.designFee}</strong> design fee included
+            50% deposit ·{" "}
+            <span class="regular-only">
+              <strong>{formatPrice(plan.designFee)}</strong> design fee included
+            </span>
+            <span class="offer-only">design fee included</span>
+            <span class="offer-only plan-saving">
+              Save {formatPrice(plan.oneOff - discounted(plan.oneOff))} with{" "}
+              {offer.percent}% off
+            </span>
           </span>
         </p>
 
@@ -162,7 +201,11 @@ const {
 </div>
 
 <script>
+  import { expireOffers } from "@/lib/offer";
+
   document.addEventListener("astro:page-load", () => {
+    expireOffers();
+
     document.querySelectorAll<HTMLElement>(".pricing").forEach((pricing) => {
       const options = pricing.querySelectorAll<HTMLButtonElement>(
         "[data-billing-option]",
@@ -334,6 +377,42 @@ const {
   .pricing[data-billing="oneoff"] .price-oneoff,
   .pricing[data-billing="oneoff"] .term-oneoff {
     display: inline;
+  }
+
+  .pricing[data-offer="on"] .regular-only,
+  .pricing[data-offer="off"] .offer-only {
+    display: none;
+  }
+
+  .price-was {
+    display: block;
+    margin-block-end: 0.375rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: hsl(from var(--foreground) h s l / 0.72);
+  }
+
+  .plan-saving {
+    display: block;
+    inline-size: fit-content;
+    margin-block-start: 0.625rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.625rem;
+    border-radius: 999px;
+    background: hsl(from var(--primary) h s l / 0.16);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .plan-features {

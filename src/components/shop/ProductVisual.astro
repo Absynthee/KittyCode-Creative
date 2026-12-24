@@ -1,0 +1,66 @@
+---
+import { Image } from "astro:assets";
+import ProductArt from "./ProductArt.astro";
+import { hoodieImages } from "@/lib/hoodie-images";
+import type { Product } from "@/lib/products";
+
+interface Props {
+  product: Product;
+  colour?: string;
+  sizes?: string;
+  eager?: boolean;
+  decorative?: boolean;
+}
+
+const {
+  product,
+  colour = product.colours[0]?.id,
+  sizes = "(max-width: 768px) 90vw, 600px",
+  eager = false,
+  decorative = false,
+} = Astro.props;
+
+const selected = product.colours.find((item) => item.id === colour);
+---
+
+<div
+  class="visual"
+  style={selected && `--product-colour: ${selected.hex}`}
+  data-visual
+>
+  {
+    product.kind === "hoodie" ? (
+      <Image
+        src={hoodieImages[colour]}
+        alt={
+          decorative
+            ? ""
+            : `${product.name} in ${selected?.label}, with twelve cat faces and the word kittycodecreative on the chest`
+        }
+        widths={[300, 600, 900]}
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+        class="visual-image"
+      />
+    ) : (
+      <ProductArt kind={product.kind} />
+    )
+  }
+</div>
+
+<style>
+  .visual {
+    display: grid;
+    inline-size: 100%;
+  }
+
+  .visual-image {
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 10px 14px oklch(0.2 0.03 50 / 0.22));
+  }
+
+  .visual :global(.art *) {
+    transition: fill 0.25s ease;
+  }
+</style>

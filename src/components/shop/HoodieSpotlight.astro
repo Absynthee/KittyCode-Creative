@@ -1,0 +1,167 @@
+---
+import Button from "@/components/ui/Button.astro";
+import ProductVisual from "./ProductVisual.astro";
+import { priceFrom, type Product } from "@/lib/products";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const rack = ["royal", "black", "pink"];
+---
+
+<section class="section" aria-labelledby="spotlight-title">
+  <div class="spotlight" style={`--tile: ${product.tile}`}>
+    <div class="spotlight-text">
+      <p class="spotlight-label">{product.colours.length} colours</p>
+      <h2 id="spotlight-title">{product.name}</h2>
+      <p class="spotlight-tagline">{product.tagline}</p>
+      <p class="spotlight-price">£{priceFrom(product)}</p>
+      <ul class="spotlight-colours" role="list" aria-label="Available colours">
+        {
+          product.colours.map((colour) => (
+            <li
+              style={`--swatch: ${colour.hex}`}
+              title={colour.label}
+              aria-label={colour.label}
+            />
+          ))
+        }
+      </ul>
+      <Button
+        href={`/shop/${product.id}`}
+        variant="primary"
+        size="large"
+        class="spotlight-button"
+      >
+        Choose Your Colour
+      </Button>
+    </div>
+    <div class="spotlight-rack" aria-hidden="true">
+      {
+        rack.map((colour) => (
+          <ProductVisual
+            product={product}
+            colour={colour}
+            sizes="(max-width: 768px) 60vw, 400px"
+            eager
+            decorative
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .spotlight {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: var(--space-l);
+    inline-size: 100%;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: calc(var(--radius) * 1.75);
+    background: radial-gradient(
+      circle at 72% 45%,
+      oklch(0.98 0.015 70),
+      var(--tile) 70%
+    );
+    color: oklch(0.2 0.02 50);
+    overflow: hidden;
+  }
+
+  .spotlight-text {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-xs);
+  }
+
+  .spotlight-label {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: oklch(0.2 0.02 50);
+    color: oklch(0.985 0 0);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .spotlight h2 {
+    margin: 0;
+    font-size: var(--step-5);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .spotlight-tagline {
+    font-size: var(--step-1);
+  }
+
+  .spotlight-price {
+    font-size: var(--step-3);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .spotlight-colours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+  }
+
+  .spotlight-colours li {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 1px solid oklch(0.2 0.02 50 / 0.3);
+    border-radius: 50%;
+    background: var(--swatch);
+  }
+
+  .spotlight-text :global(.spotlight-button) {
+    margin-block: var(--space-2xs) 0;
+  }
+
+  .spotlight-rack {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .spotlight-rack > :global(*) {
+    grid-row: 1;
+  }
+
+  .spotlight-rack > :global(:nth-child(1)) {
+    grid-column: 1 / 8;
+    rotate: -8deg;
+  }
+
+  .spotlight-rack > :global(:nth-child(2)) {
+    z-index: 2;
+    grid-column: 3 / 11;
+  }
+
+  .spotlight-rack > :global(:nth-child(3)) {
+    grid-column: 6 / 13;
+    rotate: 8deg;
+  }
+
+  @media (max-width: 768px) {
+    .spotlight {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .spotlight-rack {
+      order: -1;
+    }
+
+    .spotlight-text :global(.spotlight-button) {
+      inline-size: 100%;
+    }
+  }
+</style>

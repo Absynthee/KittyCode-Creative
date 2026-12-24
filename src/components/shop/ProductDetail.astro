@@ -1,0 +1,577 @@
+---
+import { getImage } from "astro:assets";
+import { Check, Lock, Printer, Truck } from "@lucide/astro";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import Button from "@/components/ui/Button.astro";
+import ProductVisual from "./ProductVisual.astro";
+import { hoodieImages } from "@/lib/hoodie-images";
+import type { Product } from "@/lib/products";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+const colours = await Promise.all(
+  product.colours.map(async (colour) => {
+    if (product.kind !== "hoodie") return { ...colour, srcset: undefined };
+    const image = await getImage({
+      src: hoodieImages[colour.id],
+      widths: [300, 600, 900],
+    });
+    return { ...colour, srcset: image.srcSet.attribute };
+  }),
+);
+
+const startPrice = product.sizes.find(
+  (size) => size.label === product.defaultSize,
+)?.price;
+
+const promises = [
+  { icon: Printer, text: "Printed to order, just for you" },
+  { icon: Truck, text: "Delivered straight to your door" },
+  { icon: Lock, text: "Secure checkout with Stripe" },
+];
+---
+
+<div class="detail" data-product data-name={product.name}>
+  <section class="top" aria-labelledby="product-title">
+    <Breadcrumbs
+      items={[
+        { name: "Home", href: "/" },
+        { name: "Shop", href: "/shop" },
+        { name: product.name },
+      ]}
+    />
+
+    <div class="layout">
+      <div class="stage" style={`--tile: ${product.tile}`}>
+        <ProductVisual product={product} eager />
+      </div>
+
+      <form class="info">
+        <div class="heading">
+          <h1 id="product-title">{product.name}</h1>
+          <p class="tagline">{product.tagline}</p>
+        </div>
+        <p class="price">£<span data-price>{startPrice}</span></p>
+        <p class="text">{product.description}</p>
+
+        {
+          colours.length > 0 && (
+            <fieldset>
+              <legend>
+                {product.colourLabel}:{" "}
+                <span data-colour-name>{colours[0].label}</span>
+              </legend>
+              <div class="row row--colours">
+                {colours.map((colour, index) => (
+                  <label
+                    class="swatch"
+                    style={`--swatch: ${colour.hex}`}
+                    title={colour.label}
+                  >
+                    <input
+                      type="radio"
+                      name="colour"
+                      value={colour.label}
+                      aria-label={colour.label}
+                      data-hex={colour.hex}
+                      data-srcset={colour.srcset}
+                      checked={index === 0}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )
+        }
+
+        <fieldset>
+          <legend>{product.sizeLabel}</legend>
+          <div class="row">
+            {
+              product.sizes.map((size) => (
+                <label class="size">
+                  <input
+                    type="radio"
+                    name="size"
+                    value={size.label}
+                    data-price={size.price}
+                    checked={size.label === product.defaultSize}
+                  />
+                  {size.label}
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <Button type="submit" variant="primary" size="large" class="buy">
+          Buy Now
+        </Button>
+        <p class="status" role="status"></p>
+
+        <ul class="promises" role="list">
+          {
+            promises.map((promise) => (
+              <li>
+                <promise.icon aria-hidden="true" />
+                {promise.text}
+              </li>
+            ))
+          }
+        </ul>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="story-title">
+    <div class="story">
+      <div
+        class:list={["closeup", `closeup--${product.kind}`]}
+        style={`--tile: ${product.tile}`}
+        aria-hidden="true"
+      >
+        <ProductVisual product={product} sizes="1200px" decorative />
+      </div>
+      <div class="story-text">
+        <mark>a closer look</mark>
+        <h2 id="story-title">{product.story.title}</h2>
+        <p>{product.story.text}</p>
+        <ul class="highlights" role="list">
+          {
+            product.highlights.map((highlight) => (
+              <li>
+                <Check aria-hidden="true" />
+                {highlight}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="specs-title">
+    <mark>the small print</mark>
+    <h2 id="specs-title">Details and Care</h2>
+    <div class="facts">
+      <dl class="specs">
+        {
+          product.specs.map((spec) => (
+            <div>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="care">
+        <h3>Looking after it</h3>
+        <p>{product.care}</p>
+        <h3>Delivery and returns</h3>
+        <p>
+          Made after you order, then posted straight to you. You have 14 days
+          from delivery to change your mind. <a href="/shop#shop-faq"
+            >Read the shop FAQ</a
+          >.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-product]");
+    const form = root?.querySelector("form");
+    const status = root?.querySelector<HTMLElement>(".status");
+    if (!root || !form || !status) return;
+
+    const checked = (name: string) =>
+      form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+
+    const sync = () => {
+      const colour = checked("colour");
+      const price = root.querySelector("[data-price]:not(input)");
+      const colourName = root.querySelector("[data-colour-name]");
+
+      if (price) price.textContent = checked("size")?.dataset.price ?? "";
+      if (!colour) return;
+      if (colourName) colourName.textContent = colour.value;
+
+      root.querySelectorAll<HTMLElement>("[data-visual]").forEach((visual) => {
+        visual.style.setProperty("--product-colour", colour.dataset.hex ?? "");
+        const image = visual.querySelector("img");
+        const srcset = colour.dataset.srcset;
+        if (!image || !srcset || image.srcset === srcset) return;
+        image.srcset = srcset;
+        image.src = srcset.split(" ")[0];
+        if (image.alt) {
+          image.alt = `${root.dataset.name} in ${colour.value}, with twelve cat faces and the word kittycodecreative on the chest`;
+        }
+      });
+    };
+
+    form.addEventListener("change", () => {
+      status.textContent = "";
+      sync();
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const choice = [checked("colour")?.value, checked("size")?.value]
+        .filter(Boolean)
+        .join(", ");
+      status.textContent = `Mockup only: this will open checkout for ${root.dataset.name} (${choice}).`;
+    });
+
+    sync();
+  });
+</script>
+
+<style>
+  .detail {
+    inline-size: 100%;
+  }
+
+  .top {
+    display: grid;
+    gap: var(--space-m);
+    max-inline-size: 1280px;
+    margin-inline: auto;
+    padding-block: calc(var(--space-2xl) + 3rem) var(--space-2xl);
+    padding-inline: 2rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .stage {
+    position: sticky;
+    inset-block-start: 6rem;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    border-radius: calc(var(--radius) * 1.5);
+    background: radial-gradient(
+      circle at 50% 40%,
+      oklch(0.98 0.012 70),
+      var(--tile) 75%
+    );
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-s);
+  }
+
+  .heading {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--step-5);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .tagline {
+    font-size: var(--step-1);
+    text-wrap: pretty;
+  }
+
+  .price {
+    font-size: var(--step-3);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .text {
+    max-inline-size: 60ch;
+    color: hsl(from var(--foreground) h s l / 0.8);
+    text-wrap: pretty;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-block-end: var(--space-2xs);
+    padding: 0;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  legend span {
+    font-weight: 400;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .row--colours {
+    max-inline-size: 20rem;
+  }
+
+  .swatch,
+  .size {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .swatch input,
+  .size input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .swatch {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid hsl(from var(--foreground) h s l / 0.35);
+    border-radius: 50%;
+    background: var(--swatch);
+    transition: scale 0.2s ease;
+  }
+
+  .swatch:hover {
+    scale: 1.08;
+  }
+
+  .swatch:has(:checked) {
+    box-shadow:
+      0 0 0 3px var(--background),
+      0 0 0 5px var(--primary);
+  }
+
+  .size {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 3.25rem;
+    padding-inline: 0.875rem;
+    border: 1px solid hsl(from var(--foreground) h s l / 0.25);
+    border-radius: 0.75rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    transition: border-color 0.2s ease;
+  }
+
+  .size:hover {
+    border-color: var(--primary);
+  }
+
+  .size:has(:checked) {
+    border-color: var(--primary);
+    background: hsl(from var(--primary) h s l / 0.14);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+
+  .swatch:has(:focus-visible),
+  .size:has(:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 6px;
+  }
+
+  .size:has(:focus-visible) {
+    outline-offset: 2px;
+  }
+
+  .info :global(.buy) {
+    inline-size: min(100%, 26rem);
+    margin-block: 0;
+  }
+
+  .status {
+    font-size: var(--step--1);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .promises,
+  .highlights {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+  }
+
+  .promises li,
+  .highlights li {
+    display: flex;
+    align-items: start;
+    gap: 0.625rem;
+  }
+
+  .promises li {
+    font-size: var(--step--1);
+    color: hsl(from var(--foreground) h s l / 0.8);
+  }
+
+  .promises :global(svg),
+  .highlights :global(svg) {
+    flex-shrink: 0;
+    inline-size: 1rlh;
+    block-size: 1lh;
+    padding: 0.125rem;
+    color: var(--primary-text);
+  }
+
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    inline-size: 100%;
+  }
+
+  .closeup {
+    --zoom: 1.7;
+    --focus: 50% 50%;
+
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--tile);
+    overflow: hidden;
+  }
+
+  .closeup > :global(*) {
+    scale: var(--zoom);
+    transform-origin: var(--focus);
+  }
+
+  .closeup--hoodie {
+    --zoom: 2;
+    --focus: 50% 36%;
+  }
+
+  .closeup--mug {
+    --zoom: 1.6;
+    --focus: 46% 58%;
+  }
+
+  .closeup--stickers {
+    --zoom: 1.9;
+    --focus: 0% 112%;
+  }
+
+  .closeup--cap {
+    --zoom: 1.9;
+    --focus: 50% 38%;
+  }
+
+  .story-text {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-s);
+  }
+
+  .story-text h2 {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .story-text p {
+    max-inline-size: 60ch;
+    text-wrap: pretty;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    inline-size: 100%;
+  }
+
+  .specs {
+    margin: 0;
+  }
+
+  .specs div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.875rem;
+    border-block-end: 1px solid hsl(from var(--foreground) h s l / 0.15);
+  }
+
+  .specs dt {
+    font-weight: 600;
+  }
+
+  .specs dd {
+    margin: 0;
+    text-align: end;
+  }
+
+  .care {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+
+  .care h3 {
+    font-size: var(--step-1);
+  }
+
+  .care p {
+    max-inline-size: 60ch;
+    text-wrap: pretty;
+  }
+
+  .care p + h3 {
+    margin-block-start: var(--space-s);
+  }
+
+  @media (max-width: 768px) {
+    .top {
+      padding-block: calc(var(--space-l) + 3rem) var(--space-xl);
+      padding-inline: 1rem;
+    }
+
+    .layout,
+    .story,
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stage {
+      position: static;
+    }
+
+    .info :global(.buy) {
+      inline-size: 100%;
+      min-block-size: 3.25rem;
+    }
+  }
+</style>

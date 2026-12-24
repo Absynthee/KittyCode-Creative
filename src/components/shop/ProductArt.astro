@@ -1,0 +1,177 @@
+---
+import face from "@/assets/images/shop/mascot-face.webp";
+import laptop from "@/assets/images/shop/mascot-laptop.webp";
+import type { ProductKind } from "@/lib/products";
+
+interface Props {
+  kind: Exclude<ProductKind, "hoodie">;
+}
+
+const { kind } = Astro.props;
+
+const matCats = [
+  [40, 128, 58, -8],
+  [118, 118, 40, 10],
+  [176, 124, 66, -4],
+  [262, 116, 44, 12],
+  [312, 138, 52, -10],
+  [62, 196, 44, 8],
+  [126, 178, 60, 6],
+  [208, 200, 42, -12],
+  [262, 176, 60, 4],
+  [40, 246, 48, 12],
+  [108, 244, 42, -6],
+  [170, 246, 54, 10],
+];
+---
+
+<svg viewBox="0 0 400 400" aria-hidden="true" class="art">
+  {
+    kind === "mug" && (
+      <>
+        <defs>
+          <linearGradient id="art-mug" x1="0" x2="1">
+            <stop offset="0" stop-color="#e6dfd8" />
+            <stop offset="0.25" stop-color="#fff" />
+            <stop offset="0.75" stop-color="#fbf8f5" />
+            <stop offset="1" stop-color="#d8cfc6" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="190" cy="326" rx="130" ry="13" fill="#000" opacity="0.13" />
+        <path
+          d="M284 158h16a46 46 0 0 1 46 46v14a46 46 0 0 1-46 46h-16"
+          fill="none"
+          stroke="#e4dbd2"
+          stroke-width="24"
+        />
+        <path
+          d="M80 98v194q0 32 32 32h146q32 0 32-32V98z"
+          fill="url(#art-mug)"
+        />
+        <ellipse cx="185" cy="98" rx="105" ry="20" fill="#f4eee8" />
+        <ellipse
+          cx="185"
+          cy="100"
+          rx="94"
+          ry="15"
+          style="fill: var(--product-colour)"
+        />
+        <image href={laptop.src} x="100" y="142" width="172" height="154" />
+      </>
+    )
+  }
+
+  {
+    kind === "stickers" && (
+      <>
+        <defs>
+          <filter id="art-diecut" x="-20%" y="-20%" width="140%" height="140%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="edge" />
+            <feFlood flood-color="#fff" />
+            <feComposite in2="edge" operator="in" result="border" />
+            <feMerge result="sticker">
+              <feMergeNode in="border" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+            <feDropShadow in="sticker" dx="0" dy="5" stdDeviation="5" flood-opacity="0.22" />
+          </filter>
+        </defs>
+        <g filter="url(#art-diecut)" transform="rotate(-8 130 130)">
+          <image href={face.src} x="40" y="56" width="176" height="150" />
+        </g>
+        <g filter="url(#art-diecut)" transform="rotate(7 270 270)">
+          <image href={laptop.src} x="180" y="190" width="180" height="160" />
+        </g>
+        <g filter="url(#art-diecut)" transform="rotate(9 295 110)">
+          <rect x="232" y="82" width="126" height="54" rx="27" fill="#e8622a" />
+          <text x="295" y="117" class="art-code" fill="#1a1210">&lt;meow/&gt;</text>
+        </g>
+        <g filter="url(#art-diecut)" transform="rotate(-10 104 292)">
+          <circle cx="104" cy="292" r="48" fill="#1d1d1d" />
+          <text x="104" y="306" class="art-code art-code--big" fill="#ff9a2e">&#123;^&#125;</text>
+        </g>
+      </>
+    )
+  }
+
+  {
+    kind === "cap" && (
+      <>
+        <ellipse cx="200" cy="318" rx="135" ry="12" fill="#000" opacity="0.13" />
+        <path
+          d="M78 246C70 138 126 76 200 76s130 62 122 170c-60-22-184-22-244 0z"
+          style="fill: var(--product-colour)"
+        />
+        <path
+          d="M78 246C70 138 126 76 200 76c-52 28-74 92-72 156-20 3-36 8-50 14zM322 246c8-108-48-170-122-170 52 28 74 92 72 156 20 3 36 8 50 14z"
+          fill="#000"
+          opacity="0.07"
+        />
+        <ellipse cx="200" cy="76" rx="14" ry="6" fill="#000" opacity="0.2" />
+        <path
+          d="M78 246c60-24 184-24 244 0 22 26 30 52 22 66-70-36-218-36-288 0-8-14 0-40 22-66z"
+          fill="#e8622a"
+        />
+        <path
+          d="M72 270c70-26 186-26 256 0M64 290c74-30 198-30 272 0"
+          fill="none"
+          stroke="#b9471a"
+          stroke-width="2"
+          stroke-dasharray="6 4"
+        />
+        <image href={face.src} x="140" y="116" width="120" height="102" />
+      </>
+    )
+  }
+
+  {
+    kind === "deskmat" && (
+      <g transform="rotate(-5 200 200)">
+        <rect x="18" y="104" width="364" height="204" rx="16" fill="#000" opacity="0.14" />
+        <rect x="18" y="96" width="364" height="204" rx="16" style="fill: var(--product-colour)" />
+        <rect
+          x="25"
+          y="103"
+          width="350"
+          height="190"
+          rx="11"
+          fill="none"
+          stroke="#000"
+          stroke-opacity="0.3"
+          stroke-width="2"
+          stroke-dasharray="6 4"
+        />
+        {matCats.map(([x, y, size, turn]) => (
+          <image
+            href={face.src}
+            x={x}
+            y={y}
+            width={size}
+            height={size * 0.85}
+            transform={`rotate(${turn} ${x + size / 2} ${y + size / 2})`}
+          />
+        ))}
+        <rect x="318" y="214" width="42" height="66" rx="21" fill="#fff" />
+        <path d="M339 222v16" stroke="#c9c2bb" stroke-width="4" stroke-linecap="round" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .art {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .art-code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 24px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .art-code--big {
+    font-size: 38px;
+  }
+</style>

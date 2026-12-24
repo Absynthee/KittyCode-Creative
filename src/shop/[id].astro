@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from "@/layouts/Layout.astro";
+import ProductDetail from "@/components/shop/ProductDetail.astro";
+import ProductGrid from "@/components/shop/ProductGrid.astro";
+import { products } from "@/lib/products";
+
+export const getStaticPaths = (() =>
+  products.map((product) => ({
+    params: { id: product.id },
+    props: { product },
+  }))) satisfies GetStaticPaths;
+
+const { product } = Astro.props;
+const others = products.filter((item) => item.id !== product.id);
+---
+
+<Layout title={product.name} description={product.description} noindex>
+  <ProductDetail product={product} />
+
+  <section class="section" aria-labelledby="more-title">
+    <mark>curious?</mark>
+    <h2 id="more-title">More From the Shop</h2>
+    <ProductGrid items={others} />
+  </section>
+</Layout>
