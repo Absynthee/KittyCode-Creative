@@ -1,6 +1,7 @@
 ---
 import Pricing from "@/components/sections/Pricing.astro";
 import { BadgePercent } from "@lucide/astro";
+import { offer, offerActive } from "@/lib/offer";
 
 interface Props {
   title?: string;
@@ -8,35 +9,11 @@ interface Props {
   cta?: { text: string; href: string };
 }
 
-interface Promo {
-  title: string;
-  badge?: string;
-  text: string;
-  linkText: string;
-  linkHref: string;
-  textAfter?: string;
-}
-
 const {
   title = "Services",
   intro = "We keep things simple with a focused set of website packages, so choosing is easy and hassle-free. Every package includes SEO and a fully bespoke, accessible build, and monthly plans include hosting too. The price you see is the price you pay: no add-ons, no upsells and no surprise invoices. The only thing you'll buy separately is your domain name. Pay monthly to spread the cost, or as a one-off payment, whichever suits you best.",
   cta,
 } = Astro.props;
-
-function activePromo(): Promo | null {
-  return null;
-
-  // return {
-  //   title: "Summer offer: 15% off",
-  //   badge: "Ends 20th August",
-  //   text: "We're taking 15% off one-off package prices and initial design fees. Mention the offer when you",
-  //   linkText: "get in touch",
-  //   linkHref: "/contact",
-  //   textAfter: "and we'll apply it to your quote.",
-  // };
-}
-
-const promo = activePromo();
 ---
 
 <section id="services" class="section">
@@ -51,18 +28,20 @@ const promo = activePromo();
   <p>{intro}</p>
 
   {
-    promo && (
-      <aside class="promo" aria-labelledby="promo-title">
+    offerActive() && (
+      <aside class="promo" data-offer="on" aria-labelledby="promo-title">
         <div class="promo-header">
           <h3 id="promo-title" class="promo-title">
             <BadgePercent class="promo-icon" aria-hidden="true" />
-            {promo.title}
+            {offer.name}: {offer.percent}% off
           </h3>
-          {promo.badge && <span class="promo-badge">{promo.badge}</span>}
+          <span class="promo-badge">Ends {offer.until}</span>
         </div>
         <p class="promo-text">
-          {promo.text} <a href={promo.linkHref}>{promo.linkText}</a>{" "}
-          {promo.textAfter}
+          We're taking {offer.percent}% off one-off package prices and the design
+          fee on monthly plans. Mention Christmas when you{" "}
+          <a href="/contact">get in touch</a> and we'll apply it to your quote.
+          {" "}<a href={offer.postHref}>Read the Christmas post</a>.
         </p>
       </aside>
     )
@@ -91,6 +70,10 @@ const promo = activePromo();
     border: 2px solid hsl(from var(--primary) h s l / 0.55);
     border-radius: var(--radius);
     box-shadow: 0 4px 24px hsl(from var(--primary) h s l / 0.25);
+  }
+
+  .promo[data-offer="off"] {
+    display: none;
   }
 
   .promo-header {

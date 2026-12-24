@@ -1,0 +1,42 @@
+---
+import ProductCard from "./ProductCard.astro";
+import type { Product } from "@/lib/products";
+
+interface Props {
+  items: Product[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="grid" role="list">
+  {
+    items.map((product) => (
+      <li>
+        <ProductCard product={product} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l) var(--space-m);
+    inline-size: 100%;
+    padding: 0;
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .grid {
+      gap: var(--space-m) 0.875rem;
+    }
+  }
+</style>
