@@ -10,16 +10,18 @@ import { offer, offerActive } from "@/lib/offer";
     <aside class="offer-banner" data-offer="on" aria-label={offer.name}>
       <div class="offer-inner">
         <Image src={cat} alt="" class="offer-cat" height={128} loading="eager" />
-        <p class="offer-text">
-          <strong>
-            Merry Christmas! {offer.percent}% off until {offer.until}
-          </strong>
-          <span>Off one-off websites, or the design fee on monthly plans.</span>
-        </p>
-        <a class="offer-link" href="#services">
-          See the prices
-          <ArrowRight aria-hidden="true" />
-        </a>
+        <div class="offer-copy">
+          <p class="offer-text">
+            <strong>
+              Merry Christmas! {offer.percent}% off until {offer.until}
+            </strong>
+            <span>
+              Off one-off websites, or the design fee on monthly&nbsp;plans.&nbsp;</span
+            ></p><a class="offer-link" href="#services">
+            See the prices
+            <ArrowRight aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </aside>
   )
@@ -62,10 +64,12 @@ import { offer, offerActive } from "@/lib/offer";
 
   .offer-cat {
     flex-shrink: 0;
-    align-self: end;
     inline-size: auto;
-    block-size: 3.75rem;
-    margin-block: -0.5rem;
+    block-size: 2.75rem;
+  }
+
+  .offer-copy {
+    display: contents;
   }
 
   .offer-text {
@@ -145,26 +149,38 @@ import { offer, offerActive } from "@/lib/offer";
   }
 
   @media (max-width: 560px) {
-    .offer-inner {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 0 0.875rem;
+    .offer-copy {
+      display: block;
+      flex: 1;
+      font-size: 0.875rem;
+      line-height: 1.45;
     }
 
-    .offer-cat {
-      grid-row: 1 / 3;
-      block-size: 4.5rem;
+    .offer-text {
+      display: inline;
+      line-height: inherit;
+    }
+
+    .offer-text strong {
+      display: block;
     }
 
     .offer-link {
-      grid-column: 2;
-      justify-self: start;
-      min-block-size: 2rem;
+      display: inline;
+      padding-block: 0.5rem;
       padding-inline: 0;
       background: none;
       color: inherit;
       text-decoration: underline;
       text-underline-offset: 0.2em;
+    }
+
+    .offer-link :global(svg) {
+      display: inline-block;
+      inline-size: 1.15em;
+      block-size: 1.15em;
+      margin-inline-start: 0.25em;
+      vertical-align: -0.2em;
     }
 
     .offer-link:hover {
